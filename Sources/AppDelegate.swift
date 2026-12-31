@@ -32,6 +32,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// 下拉列表排序：none=原始顺序；点表头一列 → 降序 → 升序 → 回原始顺序
     private var sortKey = UserDefaults.standard.string(forKey: "menuSortKey") ?? "none"
     private var sortAsc = UserDefaults.standard.bool(forKey: "menuSortAsc")
+    /// 各分组股票列表距顶部的滚动偏移（0 = 最顶部），关窗重开后仍保留上次位置
+    private var savedListScrollFromTop: [String: CGFloat] = [:]
+    private var listScrollObserver: NSObjectProtocol?
     private var timer: Timer?
     private var manageWC: ManageWindowController?
     private var settingsWC: SettingsWindowController?
@@ -766,14 +769,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         defer { quotePopover.contentViewController?.view.appearance = configuredAppearance() }
         // 3 秒一刷会整棵重建视图树：先记住用户滚到哪了，建完恢复，别每次都弹回顶部
         var keepScrollY: CGFloat?
-        var keepListScrollY: CGFloat?
         if quotePopover.isShown,
            let oldScroll = quotePopover.contentViewController?.view as? NSScrollView {
             keepScrollY = oldScroll.contentView.documentVisibleRect.origin.y
             if let doc = oldScroll.documentView,
                let oldListScroll = doc.subviews.first(where: { $0.identifier?.rawValue == "quoteListScroll" }) as? NSScrollView {
-                keepListScrollY = oldListScroll.contentView.documentVisibleRect.origin.y
+                let maxOldY = max(0, (oldListScroll.documentView?.frame.height ?? 0) - oldListScroll.contentView.bounds.height)
+                savedListScrollFromTop[cfg.activeGroup.name] = min(max(0, maxOldY - oldListScroll.contentView.documentVisibleRect.origin.y), maxOldY)
             }
+        }
+        if let obs = listScrollObserver {
+            NotificationCenter.default.removeObserver(obs)
+            listScrollObserver = nil
         }
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -813,9 +820,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 listScroll.scrollerStyle = .overlay
                 listScroll.documentView = listDoc
                 listDoc.setFrameSize(NSSize(width: width, height: totalListH))
-                // 首次展开新面板（尚未存在旧列表滚动视图）时从列表顶部开始展示，仅在刷新重建时保留原位置
-                let targetY = keepListScrollY ?? 0
-                listDoc.scroll(NSPoint(x: 0, y: min(max(0, targetY), max(0, totalListH - maxListH))))
+                // AppKit 默认非翻转坐标系：y = maxScrollY 才是列表最顶部，y = 0 在最底部
+                let maxScrollY = max(0, totalListH - maxListH)
+                let groupKey = cfg.activeGroup.name
+                let fromTop = min(max(0, savedListScrollFromTop[groupKey] ?? 0), maxScrollY)
+                listDoc.scroll(NSPoint(x: 0, y: maxScrollY - fromTop))
+                let clipView = listScroll.contentView
+                clipView.postsBoundsChangedNotifications = true
+                listScrollObserver = NotificationCenter.default.addObserver(
+                    forName: NSView.boundsDidChangeNotification,
+                    object: clipView,
+                    queue: .main
+                ) { [weak self, weak clipView] _ in
+                    guard let self, let clipView else { return }
+                    let maxY = max(0, totalListH - clipView.bounds.height)
+                    self.savedListScrollFromTop[groupKey] = min(max(0, maxY - clipView.bounds.origin.y), maxY)
+                }
                 content.append((listScroll, maxListH))
             } else {
                 for row in rows {

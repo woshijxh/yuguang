@@ -14,8 +14,8 @@
 
 ### 安装
 
-1. 从本 Release 下载 `Glimpse-1.0-build1.zip`。
-2. 解压得到 `gupiao.app`，拖入「应用程序」文件夹并打开。
+1. 从本 Release 下载 `Glimpse-1.0.dmg`。
+2. 打开镜像，将 `gupiao.app` 拖入「应用程序」文件夹并打开。
 3. 当前版本为本地 ad-hoc 签名；首次打开若被 Gatekeeper 拦截，请右键应用 →「打开」。
 
 ### 系统要求

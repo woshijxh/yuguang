@@ -20,10 +20,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           shopt -s nullglob
-          files=(dist/Glimpse-*.zip dist/delta-*.zip dist/Glimpse-*.dmg dist/update.json dist/SHA256SUMS.txt)
+          files=(dist/Glimpse-*.dmg dist/SHA256SUMS.txt)
           if [ ${#files[@]} -eq 0 ]; then
             echo "no release assets found in dist/" >&2
             exit 1
+          fi
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release delete "${GITHUB_REF_NAME}" --yes
           fi
           gh release create "${GITHUB_REF_NAME}" \
             --title "余光 Glimpse ${GITHUB_REF_NAME#v}" \

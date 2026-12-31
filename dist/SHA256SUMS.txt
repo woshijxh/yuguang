@@ -1,2 +1,1 @@
-085b0847464c62e75bc733fa9dbac3f5ac5855ef4bb171d379bd2a34e925a436  Glimpse-1.0-build1.zip
-15cf8e62aa561a4a80ee35def0079ef7a0a00c2d1c1c731c1e2df6e75f23076b  update.json
+3e5ff23b14e143c76af6dc2bc3fc4b763ebfccc160df00b338fa6facec8aaa1e  Glimpse-1.0.dmg
