@@ -258,7 +258,7 @@ python3 scripts/package_release.py \
 
 也可以把 `dist/` 放到 GitHub Pages（`https://<owner>.github.io/<repo>/update.json`）；效果相同，但二进制附件建议走 Releases。
 
-仓库自带 `.github/workflows/release.yml`：把代码和 `dist/` 提交到 `main` 后推送版本标签（例如 `git tag v1.1.0 && git push origin v1.1.0`），GitHub Actions 会自动创建 Release 并上传 `dist/` 里的完整包、增量包、`update.json` 和校验和。
+仓库自带 `.github/workflows/release.yml`：把代码和 `dist/` 提交到 `main` 后推送版本标签（例如 `git tag v1.1.0 && git push origin v1.1.0`），GitHub Actions 会自动创建 Release 并上传 `dist/` 里的完整包、增量包、`update.json` 和校验和。官网源文件在 `docs/`，`.github/workflows/site.yml` 会在 `docs/` 变化时自动同步到 `gh-pages` 分支并发布（GitHub Pages 源为 `gh-pages` 分支）。
 
 ## 数据管理
 
