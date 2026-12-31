@@ -15,7 +15,7 @@
   --blue: #8ec8ff;
   --radius: 22px;
   --header-h: 64px;
-  --container: 1120px;
+  --container: 1400px;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
 }
@@ -47,7 +47,7 @@ code {
   border-radius: 6px;
   padding: 1px 6px;
 }
-.container { width: min(var(--container), calc(100% - 48px)); margin: 0 auto; }
+.container { width: min(var(--container), calc(100% - 72px)); margin: 0 auto; }
 .up { color: var(--up) !important; }
 .down { color: var(--down) !important; }
 
@@ -253,7 +253,7 @@ code {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 28px 0 34px;
+  padding: 24px 0 28px;
 }
 
 /* ---------- 页内组件错峰进场特效 ---------- */
@@ -364,9 +364,9 @@ code {
 /* ---------- 第 1 页：Hero ---------- */
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.02fr 0.98fr;
+  grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
-  gap: 44px;
+  gap: 64px;
 }
 .hero-copy, .hero-visual { min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -382,15 +382,15 @@ code {
 }
 .hero-copy h1 {
   margin: 20px 0 14px;
-  font-size: clamp(46px, 6vw, 80px);
+  font-size: clamp(50px, 6.2vw, 92px);
   line-height: 1.06;
   letter-spacing: -0.045em;
   font-weight: 820;
 }
 .hero-sub {
   margin: 0 0 26px;
-  max-width: 440px;
-  font-size: 15.5px;
+  max-width: 520px;
+  font-size: 17px;
   line-height: 1.75;
   color: var(--muted);
 }
@@ -400,8 +400,8 @@ code {
 .hero-visual { display: flex; align-items: center; justify-content: center; perspective: 1100px; }
 .hero-stage {
   position: relative;
-  width: 100%; max-width: 480px;
-  padding: 36px 0 0 72px;
+  width: 100%; max-width: 560px;
+  padding: 40px 0 0 78px;
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.16s ease-out;
   transform-style: preserve-3d;
@@ -434,9 +434,9 @@ code {
 .mb-time { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 .mock-pop {
   position: relative; z-index: 3;
-  width: 368px; max-width: 100%;
-  margin: 8px 0 0 26px;
-  padding: 15px 14px 13px;
+  width: 430px; max-width: 100%;
+  margin: 10px 0 0 32px;
+  padding: 18px 18px 16px;
   border-radius: 20px;
   background: linear-gradient(160deg, rgba(32, 40, 58, 0.82), rgba(12, 16, 25, 0.92));
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -478,47 +478,47 @@ code {
 @keyframes tagFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
 .stats {
-  margin-top: 38px;
+  margin-top: 48px;
   display: grid; grid-template-columns: repeat(4, 1fr);
   gap: 1px;
   border: 1px solid var(--border); border-radius: 18px;
   overflow: hidden; background: var(--border);
   backdrop-filter: blur(14px);
 }
-.stats > div { padding: 18px 22px; background: rgba(9, 13, 21, 0.78); display: flex; flex-direction: column; gap: 2px; }
-.stats strong { font-family: var(--font-mono); font-size: 25px; font-weight: 700; letter-spacing: -0.04em; color: #fff; }
+.stats > div { padding: 24px 28px; background: rgba(9, 13, 21, 0.78); display: flex; flex-direction: column; gap: 4px; }
+.stats strong { font-family: var(--font-mono); font-size: 30px; font-weight: 700; letter-spacing: -0.04em; color: #fff; }
 .stats strong span { font-family: var(--font-sans); font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 3px; }
 .stats > div > span { font-size: 12px; color: var(--muted); }
 
 /* ---------- 通用章节标题 ---------- */
-.sec-head { max-width: 640px; margin-bottom: 30px; }
+.sec-head { max-width: 780px; margin-bottom: 38px; }
 .eyebrow { margin: 0 0 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; color: var(--up); font-weight: 600; }
-.sec-head h2 { margin: 0; font-size: clamp(28px, 3.8vw, 44px); line-height: 1.16; letter-spacing: -0.03em; font-weight: 780; }
+.sec-head h2 { margin: 0; font-size: clamp(32px, 4.2vw, 52px); line-height: 1.14; letter-spacing: -0.03em; font-weight: 780; }
 
 /* ---------- 第 2 页：核心价值 ---------- */
-.needs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.needs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .ncard {
   position: relative; overflow: hidden; isolation: isolate;
-  padding: 32px 26px; border-radius: var(--radius);
+  padding: 44px 34px; border-radius: var(--radius);
   border: 1px solid var(--border);
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
   backdrop-filter: blur(14px);
   transition: border-color 0.2s, transform 0.2s;
 }
 .ncard:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-.n-num { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--faint); margin-bottom: 16px; }
-.ncard h3 { margin: 0 0 10px; font-size: 21px; font-weight: 700; }
-.ncard p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.7; }
+.n-num { display: block; font-family: var(--font-mono); font-size: 12px; color: var(--faint); margin-bottom: 20px; }
+.ncard h3 { margin: 0 0 12px; font-size: 24px; font-weight: 700; }
+.ncard p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.75; }
 
 /* ---------- 第 3 页：特色功能 Bento ---------- */
-.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
 .bcard {
   position: relative; overflow: hidden; isolation: isolate;
-  padding: 20px 22px; border-radius: var(--radius);
+  padding: 26px 28px; border-radius: var(--radius);
   border: 1px solid var(--border);
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
   backdrop-filter: blur(16px);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
   transition: border-color 0.2s;
 }
 .bcard:hover { border-color: var(--border-strong); }
@@ -538,7 +538,7 @@ code {
 .glow:hover::after { opacity: 1; }
 
 /* 01 液态玻璃 */
-.glass-demo { position: relative; height: 176px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); }
+.glass-demo { position: relative; height: 214px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); }
 .glass-bg {
   position: absolute; inset: 0;
   background:
@@ -632,7 +632,7 @@ code {
 
 /* 05 钉窗 */
 .hud-demo {
-  position: relative; height: 130px; border-radius: 14px; overflow: hidden;
+  position: relative; height: 162px; border-radius: 14px; overflow: hidden;
   border: 1px solid var(--border);
   background: radial-gradient(220px 110px at 24% 18%, rgba(255, 93, 114, 0.16), transparent 70%),
               radial-gradient(220px 120px at 80% 80%, rgba(52, 217, 163, 0.14), transparent 70%),
@@ -659,9 +659,9 @@ code {
 /* ---------- 第 4 页：黑暗深色模式专题 ---------- */
 .dm-grid {
   display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
+  grid-template-columns: 0.92fr 1.08fr;
   align-items: center;
-  gap: 48px;
+  gap: 64px;
 }
 .dm-copy h2 {
   margin: 0 0 16px;
@@ -723,7 +723,7 @@ code {
 .dm-stage {
   position: relative;
   border-radius: 24px;
-  padding: 26px;
+  padding: 34px;
   border: 1px solid var(--border);
   background: radial-gradient(70% 80% at 50% 0%, rgba(255, 93, 114, 0.14), transparent 70%), rgba(8, 11, 18, 0.72);
   backdrop-filter: blur(18px);
@@ -799,17 +799,17 @@ code {
 .dm-r em { font-style: normal; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; text-align: right; }
 
 /* ---------- 第 5 页：原生质感（保留 59f6c97 改动） ---------- */
-.visual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.visual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .vcard {
   position: relative; overflow: hidden; isolation: isolate;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--surface);
   backdrop-filter: blur(16px);
-  padding: 26px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 22px;
 }
 .vcard-head {
   display: flex;
@@ -847,8 +847,8 @@ code {
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.07);
   background: radial-gradient(70% 80% at 50% 30%, rgba(255, 255, 255, 0.05), transparent 75%), #09090b;
-  padding: 32px 24px;
-  min-height: 220px;
+  padding: 40px 28px;
+  min-height: 290px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -940,7 +940,7 @@ code {
 /* ---------- 第 6 页：下载 + 页脚 ---------- */
 .dl-card {
   position: relative; overflow: hidden; isolation: isolate;
-  text-align: center; padding: 60px 32px; border-radius: 26px;
+  text-align: center; padding: 76px 48px; border-radius: 26px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: linear-gradient(145deg, rgba(40, 20, 30, 0.86), rgba(11, 18, 28, 0.92) 55%, rgba(10, 28, 25, 0.88));
   backdrop-filter: blur(20px);
