@@ -226,6 +226,8 @@ fileprivate final class SettingsPageModel: ObservableObject {
     @Published var dndEndText: String
     @Published var dailySummaryText: String
     @Published var alertMessage: String?
+    @Published var alertHistory: [AlertRecord] = AlertCenter.history
+    @Published var alertHistoryExpanded = false
     @Published var templateMessage: String?
     @Published var templateMessageIsError = false
     @Published var previewData: SettingsPreviewData
@@ -649,6 +651,21 @@ fileprivate final class SettingsPageModel: ObservableObject {
         refresh()
     }
 
+    func sendTestNotification() {
+        let sent = AlertCenter.sendTestNotification()
+        alertHistory = AlertCenter.history
+        alertMessage = sent ? "已发送测试通知，请留意右上角通知横幅。" : "当前进程无法发送系统通知（请在 .app 中运行）。"
+    }
+
+    func refreshAlertHistory() {
+        alertHistory = AlertCenter.history
+    }
+
+    func clearAlertHistory() {
+        AlertCenter.clearHistory()
+        alertHistory = []
+    }
+
     func setMonoColor(_ color: Color) {
         appDelegate?.settingsSetMonoColor(Config.hex(from: NSColor(color)))
         refresh()
@@ -680,6 +697,11 @@ fileprivate enum SettingsPane: String, CaseIterable, Identifiable {
 }
 
 private struct SettingsPageView: View {
+    private static let alertTimeFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "MM-dd HH:mm"
+        return f
+    }()
     @ObservedObject var model: SettingsPageModel
     @ObservedObject private var appearanceState = AppAppearanceState.shared
     @ObservedObject private var updateManager = UpdateManager.shared
@@ -1573,6 +1595,50 @@ private struct SettingsPageView: View {
                         .toggleStyle(.switch)
                         .labelsHidden()
                         .accessibilityLabel("开盘 / 午休 / 收盘提示")
+                    }
+                    Divider()
+                    settingRow("测试通知与记录",
+                               subtitle: "发送测试横幅（跳过免打扰）确认通知权限，并保留最近 20 条提醒") {
+                        HStack(spacing: 6) {
+                            Button("发送测试通知") { model.sendTestNotification() }
+                                .controlSize(.small)
+                            Button("刷新记录") { model.refreshAlertHistory() }
+                                .controlSize(.small)
+                            if !model.alertHistory.isEmpty {
+                                Button("清空") { model.clearAlertHistory() }
+                                    .controlSize(.small)
+                            }
+                        }
+                    }
+                    if !model.alertHistory.isEmpty {
+                        DisclosureGroup(isExpanded: $model.alertHistoryExpanded) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                ForEach(model.alertHistory) { rec in
+                                    HStack(alignment: .top, spacing: 8) {
+                                        Text(Self.alertTimeFormatter.string(from: rec.at))
+                                            .font(.system(size: 10, design: .monospaced))
+                                            .foregroundStyle(.secondary)
+                                            .frame(width: 78, alignment: .leading)
+                                        VStack(alignment: .leading, spacing: 1) {
+                                            Text(rec.title)
+                                                .font(.system(size: 11, weight: .medium))
+                                                .lineLimit(1)
+                                            Text(rec.body)
+                                                .font(.system(size: 10.5))
+                                                .foregroundStyle(.secondary)
+                                                .lineLimit(2)
+                                        }
+                                        Spacer(minLength: 0)
+                                    }
+                                    .padding(.vertical, 2)
+                                }
+                            }
+                            .padding(.top, 4)
+                        } label: {
+                            Text("最近提醒记录（\(model.alertHistory.count)）")
+                                .font(.system(size: 11.5, weight: .medium))
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     if let msg = model.alertMessage {
                         Label(msg, systemImage: "exclamationmark.triangle.fill")

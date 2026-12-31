@@ -98,8 +98,51 @@ enum DoNotDisturb {
 
 // MARK: - 系统通知
 
+struct AlertRecord: Codable, Identifiable {
+    var id: String
+    var title: String
+    var body: String
+    var at: Date
+}
+
 final class AlertCenter: NSObject, UNUserNotificationCenterDelegate {
     static let shared = AlertCenter()
+    private static let historyKey = "alertHistory"
+    private static let maxHistory = 20
+
+    /// 最近触发的提醒记录（最多保留 20 条，供设置页查看）
+    private(set) static var history: [AlertRecord] = loadHistory()
+
+    private static func loadHistory() -> [AlertRecord] {
+        guard let data = UserDefaults.standard.data(forKey: historyKey),
+              let decoded = try? JSONDecoder().decode([AlertRecord].self, from: data) else {
+            return []
+        }
+        return decoded
+    }
+
+    private static func appendHistory(title: String, body: String, id: String) {
+        var list = history
+        list.insert(AlertRecord(id: id, title: title, body: body, at: Date()), at: 0)
+        if list.count > maxHistory { list = Array(list.prefix(maxHistory)) }
+        history = list
+        if let data = try? JSONEncoder().encode(list) {
+            UserDefaults.standard.set(data, forKey: historyKey)
+        }
+    }
+
+    static func clearHistory() {
+        history = []
+        UserDefaults.standard.removeObject(forKey: historyKey)
+    }
+
+    /// 发送一条测试通知（跳过免打扰，用于确认系统通知权限是否正常）
+    @discardableResult
+    static func sendTestNotification() -> Bool {
+        shared.requestAndSetDelegate()
+        let id = "test-\(Int(Date().timeIntervalSince1970))"
+        return post(title: "余光 · 测试通知", body: "如果你看到这条横幅，说明系统通知权限已正常工作。", id: id, bypassDND: true)
+    }
 
     /// 通知中心要求进程在 .app 包里（bundleProxyForCurrentProcess 为 nil 时 current() 直接抛异常）。
     /// 裸二进制跑（比如调试时直接执行可执行文件）就静默跳过，别让提醒功能把应用带崩。
@@ -130,6 +173,7 @@ final class AlertCenter: NSObject, UNUserNotificationCenterDelegate {
             return false
         }
         if getenv("GUPIAO_DEBUG") != nil { NSLog("gupiao: 通知「%@」%@", title, body) }
+        appendHistory(title: title, body: body, id: id)
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
