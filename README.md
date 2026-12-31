@@ -4,6 +4,8 @@
 
 > 为兼容已有配置与自启项，打包路径（`gupiao.app`）、配置文件（`~/.config/gupiao/config.json`）及 LaunchAgent 标签（`com.gupiao.menubar`）保持不变。
 
+> 官网介绍页：<https://woshijxh.github.io/yuguang/>（源码在 [docs/](docs/)）
+
 > 系统要求：macOS 26.0 或更高，Apple Silicon（arm64）。当前 `build.sh` 默认产出为本地 ad-hoc 签名；对外公开分发前请使用 Developer ID 签名、Hardened Runtime 并完成 Apple 公证（notarization）：先设置 `CODESIGN_IDENTITY="Developer ID Application: ..." ./build.sh`，再对应用打包（zip/dmg）执行 `xcrun notarytool submit` 并 `xcrun stapler staple`。
 
 ## 使用

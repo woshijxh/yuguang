@@ -10,6 +10,7 @@
 - 自选股分组、批量添加、状态栏模板与可视化设置
 - 在线检测更新；支持增量更新（只下载变化的文件块）与完整包更新
 - 开源仓库：<https://github.com/woshijxh/yuguang>
+- 官网介绍：<https://woshijxh.github.io/yuguang/>
 
 ### 安装
 
