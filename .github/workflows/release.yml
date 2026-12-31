@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create GitHub Release and upload update assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          files=(dist/Glimpse-*.zip dist/delta-*.zip dist/Glimpse-*.dmg dist/update.json dist/SHA256SUMS.txt)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no release assets found in dist/" >&2
+            exit 1
+          fi
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "余光 Glimpse ${GITHUB_REF_NAME#v}" \
+            --notes-file RELEASE_NOTES.md \
+            "${files[@]}"

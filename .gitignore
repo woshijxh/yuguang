@@ -1,0 +1,7 @@
+.workbuddy/
+.zcode/
+gupiao.app/
+.DS_Store
+**/__pycache__/
+*.pyc
+dist/*.dmg

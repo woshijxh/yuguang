@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>余光 · Glimpse — 产品介绍</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --stage-bg: #F5F7FA;
+    --surface: #FFFFFF;
+    --surface-subtle: rgba(15, 23, 42, 0.045);
+    --surface-hover: rgba(15, 23, 42, 0.08);
+    --ink: #1D1D1F;
+    --ink-secondary: #515154;
+    --ink-muted: #6E6E73;
+    --border: #D2DAE3;
+    --border-soft: rgba(29, 29, 31, 0.10);
+    --accent: #155BD0;
+    --accent-soft: rgba(21, 91, 208, 0.12);
+    --accent-border: rgba(21, 91, 208, 0.34);
+    --up: #D93025;
+    --up-soft: rgba(217, 48, 37, 0.12);
+    --down: #188038;
+    --down-soft: rgba(24, 128, 56, 0.12);
+    --gold: #D99B00;
+    --radius-card: 21px;
+    --radius-pill: 999px;
+    --shadow-win: 0 24px 64px rgba(15, 23, 42, 0.12), 0 4px 16px rgba(15, 23, 42, 0.06);
+    --shadow-chip: 0 8px 24px rgba(15, 23, 42, 0.09);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .app {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  /* Simulated top macOS menu bar */
+  .macos-bar {
+    height: 36px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.88);
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    z-index: 20;
+    flex-shrink: 0;
+  }
+
+  .macos-bar-left, .macos-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .macos-apple { font-size: 14px; line-height: 1; }
+  .macos-menu-dim { color: var(--ink-secondary); font-weight: 400; }
+
+  .ticker-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-soft);
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 600;
+    transition: transform 0.2s var(--ease-out), opacity 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+  }
+  .ticker-pill.highlight {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    transform: scale(1.04);
+  }
+  .ticker-pill .up { color: var(--up); }
+  .ticker-pill .down { color: var(--down); }
+  .ticker-pill .sep { color: #94A3B8; font-weight: 400; }
+
+  /* Viewport stage */
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 18% 20%, rgba(21, 91, 208, 0.06), transparent 42%),
+      radial-gradient(circle at 82% 78%, rgba(144, 197, 241, 0.14), transparent 45%),
+      var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 24px 104px;
+  }
+
+  /* Subtle geometric grid */
+  .stage-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(21, 91, 208, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(21, 91, 208, 0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0 24px 104px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+    pointer-events: none;
+    transition: opacity 0.55s var(--ease-out), transform 0.65s var(--ease-out);
+  }
+  .scene.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .scene.exit {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.01);
+  }
+
+  .scene-inner {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+  }
+  .scene-col {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+  }
+
+  /* Typography */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-title {
+    font-size: clamp(44px, 6.2vw, 72px);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .hero-title .accent { color: var(--accent); }
+
+  .scene-title {
+    font-size: clamp(28px, 3.6vw, 44px);
+    font-weight: 700;
+    line-height: 1.16;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .scene-desc {
+    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+    text-wrap: pretty;
+    max-width: 460px;
+  }
+
+  .copy-side {
+    flex: 1;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    text-align: left;
+  }
+
+  .visual-side {
+    flex: 1.1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .stat-chip {
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-chip strong { color: var(--ink); font-weight: 700; }
+
+  .feature-bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .bullet {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink-secondary);
+  }
+  .bullet-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* Staggered entrance inside active scene */
+  .scene .anim {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.5s var(--ease-out), transform 0.55s var(--ease-out);
+  }
+  .scene.active .anim {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .scene.active .d1 { transition-delay: 0.08s; }
+  .scene.active .d2 { transition-delay: 0.18s; }
+  .scene.active .d3 { transition-delay: 0.28s; }
+  .scene.active .d4 { transition-delay: 0.38s; }
+  .scene.active .d5 { transition-delay: 0.50s; }
+
+  /* macOS Liquid Glass Window Mockup */
+  .glass-win {
+    width: 348px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    border-radius: 26px;
+    box-shadow: var(--shadow-win);
+    overflow: hidden;
+    text-align: left;
+    color: var(--ink);
+  }
+  .glass-win.wide { width: 430px; }
+
+  .win-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .win-topbar-left, .win-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .win-circle-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--ink-secondary);
+  }
+  .win-pill {
+    height: 24px;
+    padding: 0 9px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--ink);
+    font-size: 10.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .win-pill.neutral {
+    background: var(--surface-subtle);
+    border-color: var(--border-soft);
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+  .win-pill.active {
+    background: rgba(21, 91, 208, 0.22);
+    border-color: var(--accent-border);
+    color: var(--ink);
+  }
+
+  /* Scene 2: Format showcase cards */
+  .format-stack {
+    width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .format-card {
+    padding: 14px 18px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 0.25s var(--ease-out), border-color 0.25s var(--ease-out), opacity 0.25s var(--ease-out);
+  }
+  .format-card.active-fmt {
+    border-color: var(--accent);
+    transform: translateX(6px);
+    box-shadow: 0 10px 26px rgba(21, 91, 208, 0.12);
+  }
+  .fmt-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  .fmt-demo {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+    color: var(--ink);
+  }
+  .fmt-demo .up { color: var(--up); }
+  .fmt-demo .down { color: var(--down); }
+
+  /* Scene 3: Popover mock */
+  .idx-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 8px 8px 4px;
+  }
+  .idx-card {
+    padding: 7px 8px;
+    background: var(--surface-subtle);
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .idx-card:first-child { border-top-left-radius: 16px; }
+  .idx-card:last-child { border-top-right-radius: 16px; }
+  .idx-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 10px;
+  }
+  .idx-top strong { font-weight: 600; color: var(--ink); }
+  .idx-top span { color: var(--ink-muted); font-size: 9px; }
+  .idx-price { font-family: var(--mono); font-size: 13px; font-weight: 700; margin: 3px 0; }
+  .idx-bot {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+  }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+
+  .breadth-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 12px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+  }
+  .breadth-left { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .mini-bar {
+    width: 48px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--down);
+    overflow: hidden;
+  }
+  .mini-bar i { display: block; height: 100%; width: 65%; background: var(--up); }
+  .green-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--down);
+    margin-right: 4px;
+  }
+
+  .group-strip {
+    display: flex;
+    gap: 5px;
+    padding: 4px 10px 6px;
+  }
+  .g-pill {
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 10.5px;
+    font-weight: 500;
+    background: var(--surface-subtle);
+    color: var(--ink-secondary);
+  }
+  .g-pill.on {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .quote-table {
+    padding: 0 10px;
+  }
+  .q-head {
+    display: grid;
+    grid-template-columns: 1.15fr 46px 0.9fr 0.72fr 0.78fr;
+    align-items: center;
+    font-size: 10px;
+    color: var(--ink-muted);
+    padding: 3px 4px 5px;
+  }
+  .q-head span:nth-child(n+3) { text-align: right; }
+  .q-row {
+    display: grid;
+    grid-template-columns: 1.15fr 46px 0.9fr 0.72fr 0.78fr;
+    align-items: center;
+    height: 28px;
+    padding: 0 4px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .q-row:hover { background: var(--accent-soft); }
+  .q-row .nm { font-weight: 600; }
+  .q-row .num { font-family: var(--mono); text-align: right; font-size: 11.5px; }
+
+  .spark-svg path.line {
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
+    transition: stroke-dashoffset 1.2s var(--ease-out);
+  }
+  .scene.active .spark-svg path.line { stroke-dashoffset: 0; }
+
+  .summary-card {
+    margin: 6px 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--surface-subtle);
+  }
+  .sum-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 5px;
+  }
+  .sum-track {
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(15, 23, 42, 0.08);
+    display: flex;
+    overflow: hidden;
+  }
+  .sum-track i { height: 100%; }
+
+  .pnl-card {
+    margin: 6px 8px 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--surface-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pnl-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-variant-numeric: tabular-nums;
+  }
+  .pnl-line .lbl { font-size: 11.5px; color: var(--ink-secondary); font-weight: 500; }
+  .pnl-line .amt { font-family: var(--mono); font-size: 15px; font-weight: 700; }
+  .pnl-line .pct {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .pct-up { color: var(--up); background: var(--up-soft); }
+  .pct-down { color: var(--down); background: var(--down-soft); }
+
+  .popover-tools {
+    display: flex;
+    justify-content: space-around;
+    padding: 7px 12px 10px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  /* Scene 4: Detail window mock */
+  .d-body { padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 8px; }
+  .d-hero { display: flex; gap: 10px; align-items: center; }
+  .d-hero-l { width: 132px; flex-shrink: 0; }
+  .d-name-row { display: flex; align-items: baseline; gap: 5px; }
+  .d-name { font-size: 18px; font-weight: 700; }
+  .d-code { font-family: var(--mono); font-size: 9.5px; color: var(--ink-muted); }
+  .d-price { font-family: var(--mono); font-size: 25px; font-weight: 700; line-height: 1.15; margin-top: 2px; }
+  .d-chg { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-family: var(--mono); font-size: 11px; font-weight: 600; }
+  .d-grid-2x2 { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .tile {
+    padding: 5px 8px;
+    border-radius: 10px;
+    background: var(--surface-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+  .tile .t-k { font-size: 9px; color: var(--ink-muted); display: flex; gap: 3px; align-items: baseline; }
+  .tile .t-k em { font-style: normal; font-family: var(--mono); font-size: 8.5px; color: #8A8A8E; }
+  .tile .t-v { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+
+  .d-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    background: var(--surface-subtle);
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+  }
+  .seg-bar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+  }
+  .seg-item {
+    height: 22px;
+    border-radius: var(--radius-pill);
+    font-size: 10.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-secondary);
+    transition: background 0.2s var(--ease-out), color 0.2s var(--ease-out);
+  }
+  .seg-item.on {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(21, 91, 208, 0.16);
+    border: 1px solid var(--accent-border);
+  }
+
+  .d-chart-row { display: flex; gap: 6px; }
+  .d-chart-box {
+    flex: 1;
+    height: 112px;
+    border-radius: 12px;
+    background: var(--surface-subtle);
+    padding: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .d-book-box {
+    width: 96px;
+    height: 112px;
+    border-radius: 12px;
+    background: var(--surface-subtle);
+    padding: 6px 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .book-row { display: flex; justify-content: space-between; }
+  .book-sep { height: 1px; background: var(--border-soft); margin: 1px 0; }
+
+  .d-metrics-4x2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .d-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .b-chip {
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-soft);
+    font-size: 9.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .b-chip.ind { background: var(--accent-soft); border-color: var(--accent-border); font-weight: 600; }
+
+  .d-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 10px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .d-nav-btn {
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-soft);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Scene 5: HUD Capsules + Boss Mode */
+  .desktop-mock {
+    width: 460px;
+    height: 300px;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    background:
+      linear-gradient(135deg, #EEF4FC 0%, #FFFFFF 55%, #EAF2FB 100%);
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-win);
+    padding: 20px;
+  }
+  .desktop-badge {
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .hud-capsule {
+    position: absolute;
+    right: 20px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    box-shadow: var(--shadow-chip);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.55s var(--ease-out), opacity 0.35s var(--ease-out);
+  }
+  .hud-1 { top: 64px; transform: translateX(-80px); }
+  .hud-2 { top: 108px; transform: translateX(-34px); }
+  .hud-3 { top: 152px; transform: translateX(-110px); opacity: 0.85; }
+  .desktop-mock.aligned .hud-1,
+  .desktop-mock.aligned .hud-2,
+  .desktop-mock.aligned .hud-3 {
+    transform: translateX(0);
+  }
+  .desktop-mock.boss .hud-capsule {
+    opacity: 0;
+    transform: translateX(30px) scale(0.92);
+  }
+  .boss-key-chip {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    transition: border-color 0.2s var(--ease-out), background 0.2s var(--ease-out), color 0.2s var(--ease-out);
+  }
+  .desktop-mock.boss .boss-key-chip {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+  .boss-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.35s var(--ease-out), transform 0.45s var(--ease-out);
+    pointer-events: none;
+  }
+  .desktop-mock.boss .boss-overlay {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Scene 6: PnL & Holdings */
+  .pnl-win-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; height: 270px; }
+  .pnl-chart-box {
+    flex: 1;
+    border-radius: 14px;
+    background: var(--surface-subtle);
+    padding: 10px;
+    display: flex;
+    align-items: center;
+  }
+  .holding-bars { display: flex; flex-direction: column; gap: 8px; }
+  .h-row {
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--surface-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .h-top { display: flex; justify-content: space-between; font-size: 11.5px; }
+  .h-top strong { font-weight: 600; }
+  .h-track { height: 4px; border-radius: 3px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
+  .h-fill {
+    height: 100%;
+    border-radius: 3px;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 0.8s var(--ease-out);
+  }
+  .show-holdings .h-fill { transform: scaleX(1); }
+
+  /* Scene 7: Dual cards */
+  .dual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    width: 100%;
+    max-width: 980px;
+  }
+  .panel-card {
+    padding: 24px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-head h3 { font-size: 20px; font-weight: 700; color: var(--ink); }
+  .mini-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mini-tag {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-soft);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+  .mini-tag.blue {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .form-mock {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--surface-subtle);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .form-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+  }
+  .form-line span { color: var(--ink-muted); }
+  .form-line strong { font-family: var(--mono); color: var(--ink); }
+
+  /* Scene 8: Outro shortcuts & build cmd */
+  .kbd-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(150px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 780px;
+    margin-top: 6px;
+  }
+  .kbd-card {
+    padding: 14px 16px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  }
+  kbd {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+  }
+  .kbd-card span { font-size: 12.5px; color: var(--ink-secondary); font-weight: 500; }
+
+  .cmd-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 22px;
+    border-radius: var(--radius-pill);
+    background: #1D1D1F;
+    color: #FFFFFF;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: var(--shadow-chip);
+    margin-top: 8px;
+  }
+  .cmd-box .prompt { color: #90C5F1; }
+
+  .replay-cta {
+    padding: 10px 22px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s var(--ease-out), opacity 0.15s var(--ease-out);
+  }
+  .replay-cta:hover { transform: translateY(-1px); opacity: 0.92; }
+  .replay-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Subtitle caption strip */
+  .caption-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 66px;
+    transform: translateX(-50%);
+    padding: 7px 18px;
+    border-radius: var(--radius-pill);
+    background: rgba(29, 29, 31, 0.88);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    max-width: min(820px, calc(100% - 32px));
+    text-align: center;
+    z-index: 25;
+    pointer-events: none;
+    transition: opacity 0.25s var(--ease-out);
+  }
+
+  /* Bottom video controller */
+  .controls {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    width: min(780px, calc(100% - 28px));
+    height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 30;
+  }
+
+  .ctrl-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s var(--ease-out);
+  }
+  .ctrl-btn:hover { background: var(--surface-subtle); }
+  .ctrl-btn.primary {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+  .ctrl-btn.primary:hover { opacity: 0.9; }
+  .ctrl-btn:focus-visible, .speed-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .speed-btn {
+    height: 24px;
+    padding: 0 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .speed-btn.on {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .timeline {
+    position: relative;
+    flex: 1;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .seg-track {
+    position: relative;
+    flex: 1;
+    height: 5px;
+    border-radius: 4px;
+    background: rgba(15, 23, 42, 0.10);
+    overflow: hidden;
+  }
+  .seg-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+    border-radius: 4px;
+  }
+  .time-label {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--ink-muted);
+    min-width: 72px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .scene-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 900px) {
+    .scene-inner { flex-direction: column; gap: 20px; }
+    .copy-side { align-items: center; text-align: center; }
+    .dual-grid { grid-template-columns: 1fr; }
+    .kbd-grid { grid-template-columns: repeat(2, 1fr); }
+    .format-stack { width: 100%; max-width: 380px; }
+    .macos-menu-dim { display: none; }
+    .scene-tag { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene, .scene .anim, .hud-capsule, .h-fill, .spark-svg path.line {
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Simulated macOS menu bar -->
+  <header class="macos-bar" aria-label="模拟 macOS 菜单栏">
+    <div class="macos-bar-left">
+      <span class="macos-apple" aria-hidden="true"></span>
+      <strong>Finder</strong>
+      <span class="macos-menu-dim">文件</span>
+      <span class="macos-menu-dim">编辑</span>
+      <span class="macos-menu-dim">显示</span>
+    </div>
+    <div class="macos-bar-right">
+      <div class="ticker-pill" id="liveTicker">
+        <span>上证</span><span class="up">+0.86%</span>
+        <span class="sep">|</span>
+        <span>茅台</span><span class="up">1532.00</span>
+        <span class="sep">|</span>
+        <span>盈</span><span class="up">+2,396</span>
+      </div>
+      <span class="macos-menu-dim" style="font-family:var(--mono);font-variant-numeric:tabular-nums">周四 10:40</span>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <!-- Scene 1: Intro -->
+    <section class="scene" data-duration="6" data-name="开场" data-caption="余光（Glimpse）— 专为 macOS 打造的轻量菜单栏看盘工具，纯 Swift 原生实现，零第三方依赖。">
+      <div class="scene-inner scene-col">
+        <div class="kicker anim d1">macOS Menu Bar · Swift + AppKit / SwiftUI</div>
+        <h1 class="hero-title anim d2"><span class="accent">余光 · Glimpse</span><br />安静驻留菜单栏的看盘利器</h1>
+        <p class="scene-desc anim d3" style="max-width:600px">看起来只是顶部几个不起眼的数字，点开却是一整套液态玻璃行情工作台。</p>
+        <div class="stat-row anim d4">
+          <div class="stat-chip"><strong>13,649</strong> 行纯 Swift</div>
+          <div class="stat-chip"><strong>13</strong> 个模块化源码</div>
+          <div class="stat-chip"><strong>0</strong> 第三方依赖</div>
+          <div class="stat-chip"><strong>A / 港 / 美 / 基金</strong> 全市场</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 2: Status Bar & Formats -->
+    <section class="scene" data-duration="7" data-name="状态栏" data-caption="菜单栏支持涨跌幅、现价、双行分列、自定义模板与持仓盈余；仅 1–2 只股票时自动停止轮播，不再晃动浮窗。">
+      <div class="scene-inner">
+        <div class="copy-side">
+          <div class="kicker anim d1">01 · 极简菜单栏</div>
+          <h2 class="scene-title anim d2">一抬头，<br />行情与盈余都在顶部</h2>
+          <p class="scene-desc anim d3">22 个字段自由组合、实时预览，支持单双行、自定义分隔符与轮播；勾选 1–2 只股票时自动静止展示。</p>
+          <div class="feature-bullets anim d4">
+            <div class="bullet"><span class="bullet-dot"></span><span>可配置显示「今日盈亏 / 总盈亏」</span></div>
+            <div class="bullet"><span class="bullet-dot"></span><span>轮播时共享列宽，浮窗不再左右抖动</span></div>
+            <div class="bullet"><span class="bullet-dot"></span><span>等宽数字渲染，数据不变跳过重绘</span></div>
+          </div>
+        </div>
+        <div class="visual-side">
+          <div class="format-stack anim d2" id="fmtStack">
+            <div class="format-card active-fmt" data-ticker="上证 +0.86% | 茅台 +1.84%">
+              <span class="fmt-label">涨跌幅（极简）</span>
+              <span class="fmt-demo">上证 <span class="up">+0.86%</span> · 茅台 <span class="up">+1.84%</span></span>
+            </div>
+            <div class="format-card" data-ticker="茅台 1532.00 +27.70 +1.84%">
+              <span class="fmt-label">价格 + 涨跌</span>
+              <span class="fmt-demo">茅台 1532.00 <span class="up">+27.70 +1.84%</span></span>
+            </div>
+            <div class="format-card" data-ticker="上证 +0.86% | 日 +2,396 总 +18,450">
+              <span class="fmt-label">菜单栏盈余</span>
+              <span class="fmt-demo">日 <span class="up">+2,396</span> · 总 <span class="up">+18,450</span></span>
+            </div>
+            <div class="format-card" data-ticker="📈">
+              <span class="fmt-label">仅矢量图标</span>
+              <span class="fmt-demo">K线 / 趋势线 / 鱼 / 圆点</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 3: Dropdown Popover -->
+    <section class="scene" data-duration="9" data-name="下拉浮窗" data-caption="点开菜单栏即可看到三大主板卡片、全市场涨跌家数、迷你分时折线、本组统计与实时盈亏汇总。">
+      <div class="scene-inner">
+        <div class="copy-side">
+          <div class="kicker anim d1">02 · 下拉行情浮窗</div>
+          <h2 class="scene-title anim d2">一屏总览大盘、<br />自选与今日盈亏</h2>
+          <p class="scene-desc anim d3">顶部三张指数卡与浮窗圆角同心衔接；行情行内置 44×16pt 迷你分时线，不进详情页也能一眼分辨强弱走势。</p>
+          <div class="feature-bullets anim d4">
+            <div class="bullet"><span class="bullet-dot"></span><span>轻量状态条展示全市场涨跌与更新时间</span></div>
+            <div class="bullet"><span class="bullet-dot"></span><span>支持点击表头按名称/现价/涨跌排序</span></div>
+            <div class="bullet"><span class="bullet-dot"></span><span>右键可钉小胶囊、添加或编辑个股备注</span></div>
+          </div>
+        </div>
+        <div class="visual-side">
+          <div class="glass-win anim d2">
+            <div class="idx-row">
+              <div class="idx-card">
+                <div class="idx-top"><strong>上证</strong><span>5120亿</span></div>
+                <div class="idx-price">3582.46</div>
+                <div class="idx-bot up"><span>+0.86%</span><span>+30.52</span></div>
+              </div>
+              <div class="idx-card">
+                <div class="idx-top"><strong>深成</strong><span>6280亿</span></div>
+                <div class="idx-price">11428.9</div>
+                <div class="idx-bot up"><span>+1.12%</span><span>+126.4</span></div>
+              </div>
+              <div class="idx-card">
+                <div class="idx-top"><strong>创业板</strong><span>3190亿</span></div>
+                <div class="idx-price">2218.75</div>
+                <div class="idx-bot down"><span>-0.34%</span><span>-7.58</span></div>
+              </div>
+            </div>
+            <div class="breadth-line">
+              <div class="breadth-left">
+                <span class="up">涨 3412</span>
+                <span class="down">跌 1808</span>
+                <span class="mini-bar"><i></i></span>
+              </div>
+              <div><span class="green-dot"></span>交易中 · 10:40:12</div>
+            </div>
+            <div class="group-strip">
+              <span class="g-pill on">默认</span>
+              <span class="g-pill">科技</span>
+              <span class="g-pill">港美</span>
+              <span class="g-pill">＋</span>
+              <span class="g-pill">⋯</span>
+            </div>
+            <div class="quote-table">
+              <div class="q-head"><span>名称</span><span></span><span>现价</span><span>涨跌额</span><span>涨跌幅</span></div>
+              <div class="q-row">
+                <span class="nm">贵州茅台</span>
+                <svg class="spark-svg" width="44" height="16" viewBox="0 0 44 16"><line x1="0" y1="10" x2="44" y2="10" stroke="#CBD5E1" stroke-dasharray="2 2" stroke-width="0.7"/><path class="line" d="M1,11 L7,9 L14,10 L21,6 L29,7 L36,3 L43,4" fill="none" stroke="#D93025" stroke-width="1.3" stroke-linecap="round"/></svg>
+                <span class="num">1532.00</span><span class="num up">+27.70</span><span class="num up">+1.84%</span>
+              </div>
+              <div class="q-row">
+                <span class="nm">宁德时代</span>
+                <svg class="spark-svg" width="44" height="16" viewBox="0 0 44 16"><line x1="0" y1="9" x2="44" y2="9" stroke="#CBD5E1" stroke-dasharray="2 2" stroke-width="0.7"/><path class="line" d="M1,9 L8,7 L15,5 L23,6 L30,4 L38,5 L43,2" fill="none" stroke="#D93025" stroke-width="1.3" stroke-linecap="round"/></svg>
+                <span class="num">246.80</span><span class="num up">+5.60</span><span class="num up">+2.32%</span>
+              </div>
+              <div class="q-row">
+                <span class="nm">腾讯控股</span>
+                <svg class="spark-svg" width="44" height="16" viewBox="0 0 44 16"><line x1="0" y1="6" x2="44" y2="6" stroke="#CBD5E1" stroke-dasharray="2 2" stroke-width="0.7"/><path class="line" d="M1,5 L8,6 L16,8 L24,7 L32,11 L43,12" fill="none" stroke="#188038" stroke-width="1.3" stroke-linecap="round"/></svg>
+                <span class="num">458.20</span><span class="num down">-3.40</span><span class="num down">-0.74%</span>
+              </div>
+            </div>
+            <div class="summary-card">
+              <div class="sum-top">
+                <span>本组 <strong class="up">涨 2</strong> · <strong class="down">跌 1</strong></span>
+                <span>均值 <strong class="up">+1.14%</strong></span>
+              </div>
+              <div class="sum-track"><i style="width:66%;background:var(--up)"></i><i style="width:34%;background:var(--down)"></i></div>
+            </div>
+            <div class="pnl-card">
+              <div class="pnl-line"><span class="lbl">今日盈亏</span><span class="amt up">+2,396.00</span><span class="pct pct-up">+1.23%</span></div>
+              <div class="pnl-line"><span class="lbl">总盈亏</span><span class="amt up">+18,450.00</span><span class="pct pct-up">+9.82%</span></div>
+            </div>
+            <div class="popover-tools">
+              <span>⌕</span><span>☰</span><span>▤</span><span>◔</span><span>↻</span><span>鱼</span><span>⚙</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 4: Liquid Glass Detail Window -->
+    <section class="scene" data-duration="10" data-name="详情浮窗" data-caption="个股与板块详情页统一采用液态玻璃风格，支持 6 档走势（分时 3 秒刷新、K 线滚轮缩放拖动）、委比、备注与上下只快速切换。">
+      <div class="scene-inner">
+        <div class="visual-side">
+          <div class="glass-win anim d2">
+            <div class="win-topbar">
+              <div class="win-topbar-left">
+                <span class="win-circle-btn">✕</span>
+                <span class="win-pill">沪A</span>
+              </div>
+              <div class="win-topbar-right">
+                <span class="win-pill neutral">🔔 1600</span>
+                <span class="win-circle-btn">✓</span>
+                <span class="win-circle-btn">📌</span>
+                <span class="win-circle-btn">↗</span>
+              </div>
+            </div>
+            <div class="d-body">
+              <div class="d-hero">
+                <div class="d-hero-l">
+                  <div class="d-name-row"><span class="d-name">贵州茅台</span><span class="d-code">sh600519</span></div>
+                  <div class="d-price up">1532.00</div>
+                  <div class="d-chg"><span class="pct pct-up" style="padding:2px 6px;border-radius:999px">+1.84%</span><span class="up">+27.70</span></div>
+                </div>
+                <div class="d-grid-2x2">
+                  <div class="tile"><div class="t-k">成交额</div><div class="t-v">42.6亿</div></div>
+                  <div class="tile"><div class="t-k">成交量</div><div class="t-v">2.8万手</div></div>
+                  <div class="tile"><div class="t-k">换手率</div><div class="t-v">0.22%</div></div>
+                  <div class="tile"><div class="t-k">量比</div><div class="t-v">1.35</div></div>
+                </div>
+              </div>
+              <div class="d-note">📝 <span>备注：回调 1500 附近观察企稳，突破 1600 减仓</span></div>
+              <div class="seg-bar" id="detailSeg">
+                <span class="seg-item on">分时</span>
+                <span class="seg-item">15分</span>
+                <span class="seg-item">60分</span>
+                <span class="seg-item">日K</span>
+                <span class="seg-item">周K</span>
+                <span class="seg-item">月K</span>
+              </div>
+              <div class="d-chart-row">
+                <div class="d-chart-box" id="detailChartBox">
+                  <!-- Intraday SVG -->
+                  <svg id="chartMinute" width="100%" height="100%" viewBox="0 0 210 96" preserveAspectRatio="none">
+                    <line x1="0" y1="62" x2="210" y2="62" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="0.8"/>
+                    <path d="M2,64 L22,58 L42,60 L64,48 L88,52 L110,36 L132,39 L154,28 L154,90 L2,90 Z" fill="rgba(217,48,37,0.14)"/>
+                    <path d="M2,64 L22,58 L42,60 L64,48 L88,52 L110,36 L132,39 L154,28" fill="none" stroke="#D93025" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M2,63 L30,60 L64,56 L100,50 L132,45 L154,41" fill="none" stroke="#D99B00" stroke-width="1.1"/>
+                    <circle cx="154" cy="28" r="3" fill="#D93025"/>
+                  </svg>
+                  <!-- Candlestick SVG -->
+                  <svg id="chartKline" width="100%" height="100%" viewBox="0 0 210 96" style="display:none">
+                    <line x1="18" y1="68" x2="18" y2="86" stroke="#188038"/><rect x="13" y="72" width="10" height="9" fill="#188038"/>
+                    <line x1="38" y1="58" x2="38" y2="80" stroke="#D93025"/><rect x="33" y="61" width="10" height="14" fill="#D93025"/>
+                    <line x1="58" y1="48" x2="58" y2="68" stroke="#D93025"/><rect x="53" y="51" width="10" height="12" fill="#D93025"/>
+                    <line x1="78" y1="44" x2="78" y2="64" stroke="#188038"/><rect x="73" y="50" width="10" height="8" fill="#188038"/>
+                    <line x1="98" y1="36" x2="98" y2="60" stroke="#D93025"/><rect x="93" y="40" width="10" height="15" fill="#D93025"/>
+                    <line x1="118" y1="28" x2="118" y2="52" stroke="#D93025"/><rect x="113" y="33" width="10" height="11" fill="#D93025"/>
+                    <line x1="138" y1="24" x2="138" y2="44" stroke="#188038"/><rect x="133" y="29" width="10" height="9" fill="#188038"/>
+                    <line x1="158" y1="18" x2="158" y2="40" stroke="#D93025"/><rect x="153" y="21" width="10" height="14" fill="#D93025"/>
+                    <line x1="178" y1="12" x2="178" y2="34" stroke="#D93025"/><rect x="173" y="15" width="10" height="12" fill="#D93025"/>
+                    <path d="M18,74 L38,67 L58,57 L78,54 L98,46 L118,38 L138,34 L158,28 L178,21" fill="none" stroke="#D99B00" stroke-width="1.2"/>
+                    <path d="M18,80 L38,75 L58,68 L78,63 L98,56 L118,49 L138,44 L158,38 L178,31" fill="none" stroke="#0891B2" stroke-width="1.1"/>
+                  </svg>
+                </div>
+                <div class="d-book-box">
+                  <div class="book-row down"><span>卖三</span><span>1532.8</span><span>12</span></div>
+                  <div class="book-row down"><span>卖二</span><span>1532.5</span><span>24</span></div>
+                  <div class="book-row down"><span>卖一</span><span>1532.1</span><span>18</span></div>
+                  <div class="book-sep"></div>
+                  <div class="book-row up"><span>买一</span><span>1532.0</span><span>41</span></div>
+                  <div class="book-row up"><span>买二</span><span>1531.6</span><span>32</span></div>
+                  <div class="book-row up"><span>买三</span><span>1531.2</span><span>27</span></div>
+                </div>
+              </div>
+              <div class="d-metrics-4x2">
+                <div class="tile"><div class="t-k">振幅</div><div class="t-v">2.1%</div></div>
+                <div class="tile"><div class="t-k">市盈率</div><div class="t-v">21.4</div></div>
+                <div class="tile"><div class="t-k">涨停价 <em>+8.0%</em></div><div class="t-v up">1654.7</div></div>
+                <div class="tile"><div class="t-k">跌停价 <em>-11.6%</em></div><div class="t-v down">1353.9</div></div>
+              </div>
+              <div class="d-chips">
+                <span class="b-chip ind">白酒 +2.4%</span>
+                <span class="b-chip">食品饮料 +1.6%</span>
+                <span class="b-chip">上证50 +0.9%</span>
+                <span class="b-chip">高股息 +1.1%</span>
+              </div>
+            </div>
+            <div class="d-footer">
+              <span class="d-nav-btn">‹ 上一只</span>
+              <span>默认 · 1 / 5</span>
+              <span class="d-nav-btn">下一只 ›</span>
+            </div>
+          </div>
+        </div>
+        <div class="copy-side">
+          <div class="kicker anim d1">03 · 液态玻璃详情页</div>
+          <h2 class="scene-title anim d2">看盘不跳浏览器，<br />键盘畅行全周期</h2>
+          <p class="scene-desc anim d3">应用内直接查看分时（3 秒刷新）、分钟与日/周/月 K 线、五档盘口、委比和所属板块；点击图钉只置顶当前详情页本身。</p>
+          <div class="feature-bullets anim d4">
+            <div class="bullet"><span class="bullet-dot"></span><span>K 线支持滚轮缩放 & 左右拖拽回看历史</span></div>
+            <div class="bullet"><span class="bullet-dot"></span><span>指数分时自动屏蔽量纲不一致的均价黄线</span></div>
+            <div class="bullet"><span class="bullet-dot"></span><span><code>↑/↓</code> 切股，<code>1–6</code> 切周期，<code>⌘P</code> 置顶</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 5: HUD Capsules & Boss Mode -->
+    <section class="scene" data-duration="8" data-name="小胶囊与摸鱼键" data-caption="右键即可钉出多只迷你小胶囊，支持边缘吸附、一键对齐与独立透明度；按下 ⌥H 一秒切换摸鱼模式。">
+      <div class="scene-inner">
+        <div class="copy-side">
+          <div class="kicker anim d1">04 · 桌面小胶囊 & 老板键</div>
+          <h2 class="scene-title anim d2">贴边盯盘，<br />一键隐身</h2>
+          <p class="scene-desc anim d3">每只小胶囊都可单独配置内容、字号、透明度与备注；拖动靠近屏幕边缘自动吸附，右键一键整齐排列。</p>
+          <div class="feature-bullets anim d4">
+            <div class="bullet"><span class="bullet-dot"></span><span>支持 完整 / 仅现价 / 仅涨跌幅 切换</span></div>
+            <div class="bullet"><span class="bullet-dot"></span><span>多屏拔线保护，永不丢失到屏幕外</span></div>
+            <div class="bullet"><span class="bullet-dot"></span><span>按下 <kbd>⌥H</kbd> 连带隐藏菜单栏数字与所有钉窗</span></div>
+          </div>
+        </div>
+        <div class="visual-side">
+          <div class="desktop-mock anim d2" id="desktopMock">
+            <div class="desktop-badge" id="desktopState">自由拖动 → 自动吸附对齐</div>
+            <div class="hud-capsule hud-1"><span>茅台</span><span>1532.00</span><span class="up">+1.84%</span></div>
+            <div class="hud-capsule hud-2"><span>腾讯</span><span class="down">-0.74%</span></div>
+            <div class="hud-capsule hud-3"><span>246.80</span><span class="up">+2.32%</span></div>
+            <div class="boss-key-chip" id="bossChip">⌥H 摸鱼模式</div>
+            <div class="boss-overlay">鱼</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 6: PnL Curve & Holdings -->
+    <section class="scene" data-duration="8" data-name="盈亏曲线" data-caption="每天自动记录持仓盈亏快照，点击盈亏卡片打开曲线窗，还能切换「持仓分布」查看仓位占比与贡献排行。">
+      <div class="scene-inner">
+        <div class="visual-side">
+          <div class="glass-win wide anim d2" id="pnlWin">
+            <div class="win-topbar">
+              <div class="win-topbar-left">
+                <span class="win-circle-btn">✕</span>
+                <strong style="font-size:13px">盈亏曲线</strong>
+              </div>
+              <div class="win-topbar-right">
+                <span class="win-pill active" id="pnlTabCurve">今日盈亏</span>
+                <span class="win-pill neutral" id="pnlTabHold">持仓分布</span>
+              </div>
+            </div>
+            <div class="pnl-win-body" id="pnlCurveBody">
+              <div class="d-metrics-4x2">
+                <div class="tile"><div class="t-k">记录天数</div><div class="t-v">18 天</div></div>
+                <div class="tile"><div class="t-k">最新日盈亏</div><div class="t-v up">+2,396</div></div>
+                <div class="tile"><div class="t-k">最高</div><div class="t-v up">+4,120</div></div>
+                <div class="tile"><div class="t-k">最低</div><div class="t-v down">-860</div></div>
+              </div>
+              <div class="pnl-chart-box">
+                <svg width="100%" height="120" viewBox="0 0 360 120" preserveAspectRatio="none">
+                  <line x1="0" y1="88" x2="360" y2="88" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="0.9"/>
+                  <path d="M4,86 L40,76 L76,94 L112,72 L148,60 L184,66 L220,42 L256,50 L292,28 L328,36 L356,22 L356,88 L4,88 Z" fill="rgba(217,48,37,0.16)"/>
+                  <path d="M4,86 L40,76 L76,94 L112,72 L148,60 L184,66 L220,42 L256,50 L292,28 L328,36 L356,22" fill="none" stroke="#D93025" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="356" cy="22" r="4" fill="#D93025"/>
+                </svg>
+              </div>
+              <div style="font-size:11px;font-family:var(--mono);color:var(--ink-muted)">2026-12-31 <strong class="up">+2,396.00 (+1.23%)</strong></div>
+            </div>
+            <div class="pnl-win-body" id="pnlHoldBody" style="display:none">
+              <div class="holding-bars">
+                <div class="h-row">
+                  <div class="h-top"><strong>贵州茅台 · 42.0%</strong><span class="up">+1,580 (+1.8%)</span></div>
+                  <div class="h-track"><div class="h-fill" style="width:42%;background:var(--up)"></div></div>
+                </div>
+                <div class="h-row">
+                  <div class="h-top"><strong>宁德时代 · 28.5%</strong><span class="up">+940 (+2.3%)</span></div>
+                  <div class="h-track"><div class="h-fill" style="width:28.5%;background:var(--up)"></div></div>
+                </div>
+                <div class="h-row">
+                  <div class="h-top"><strong>腾讯控股 · 19.2%</strong><span class="down">-124 (-0.7%)</span></div>
+                  <div class="h-track"><div class="h-fill" style="width:19.2%;background:var(--down)"></div></div>
+                </div>
+                <div class="h-row">
+                  <div class="h-top"><strong>中煤能源 · 10.3%</strong><span class="up">+210 (+2.5%)</span></div>
+                  <div class="h-track"><div class="h-fill" style="width:10.3%;background:var(--up)"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="copy-side">
+          <div class="kicker anim d1">05 · 盈亏曲线与持仓分布</div>
+          <h2 class="scene-title anim d2">不止看今天涨跌，<br />更看得清长期曲线</h2>
+          <p class="scene-desc anim d3">最多保留 180 天每日盈亏快照，悬停十字准星查看每天明细；一键切到「持仓分布」，仓位占比与盈亏贡献一目了然。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 7: Manage & Preferences -->
+    <section class="scene" data-duration="8" data-name="管理与设置" data-caption="管理窗支持批量粘贴、连续加、集中编辑持仓与止盈止损；偏好设置三分页清晰收纳显示、样式、提醒与系统选项。">
+      <div class="scene-inner scene-col">
+        <div class="kicker anim d1">06 · 管理自选 & 偏好设置</div>
+        <h2 class="scene-title anim d2">高效维护，精细可控</h2>
+        <div class="dual-grid anim d3">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>管理自选股</h3>
+              <span class="mini-tag blue">⌘F / ⌘E</span>
+            </div>
+            <div class="mini-tags">
+              <span class="mini-tag">批量粘贴添加</span>
+              <span class="mini-tag">连续加</span>
+              <span class="mini-tag">跨分组移动/复制</span>
+              <span class="mini-tag">拖拽排序</span>
+            </div>
+            <div class="form-mock">
+              <div class="form-line"><span>持仓股数</span><strong>100</strong></div>
+              <div class="form-line"><span>成本价</span><strong>1347.50</strong></div>
+              <div class="form-line"><span>止盈价 / 止损价</span><strong><span class="up">1600</span> / <span class="down">1420</span></strong></div>
+              <div class="form-line"><span>备注</span><strong>突破 1600 分批减仓</strong></div>
+            </div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>偏好设置 · 三分页</h3>
+              <span class="mini-tag blue">显示 · 样式 · 提醒与系统</span>
+            </div>
+            <div class="mini-tags">
+              <span class="mini-tag">22 字段模板</span>
+              <span class="mini-tag">实时浅/深预览</span>
+              <span class="mini-tag">急拉急跌异动</span>
+              <span class="mini-tag">放量量比提醒</span>
+              <span class="mini-tag">开/午/收盘提示</span>
+              <span class="mini-tag">法定节假日日历</span>
+              <span class="mini-tag">⌥S 全局唤出</span>
+              <span class="mini-tag">开机自启</span>
+            </div>
+            <div class="form-mock">
+              <div class="form-line"><span>双阈值提醒</span><strong>触发自动附带备注</strong></div>
+              <div class="form-line"><span>配置热重载</span><strong>保存即生效（原子写）</strong></div>
+              <div class="form-line"><span>数据可靠</span><strong>指数退避 + 离线缓存</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 8: Outro -->
+    <section class="scene" data-duration="8" data-name="尾声" data-caption="一条命令即可本地构建运行。轻量、通透、零打扰 — 这就是余光（Glimpse）。">
+      <div class="scene-inner scene-col">
+        <div class="kicker anim d1">即刻上手 · 零依赖构建</div>
+        <h2 class="hero-title anim d2" style="font-size:clamp(36px,5vw,56px)">轻量 · 通透 · <span class="accent">零打扰</span></h2>
+        <div class="kbd-grid anim d3">
+          <div class="kbd-card"><kbd>⌥H</kbd><span>一键摸鱼模式</span></div>
+          <div class="kbd-card"><kbd>⌥S</kbd><span>全局唤出面板</span></div>
+          <div class="kbd-card"><kbd>↑ / ↓</kbd><span>详情上下切股</span></div>
+          <div class="kbd-card"><kbd>1 – 6</kbd><span>切换走势周期</span></div>
+          <div class="kbd-card"><kbd>⌘P</kbd><span>置顶当前详情</span></div>
+          <div class="kbd-card"><kbd>⌘F</kbd><span>聚焦搜索添加</span></div>
+          <div class="kbd-card"><kbd>⌘E</kbd><span>管理自选列表</span></div>
+          <div class="kbd-card"><kbd>ESC</kbd><span>快速关闭浮窗</span></div>
+        </div>
+        <div class="cmd-box anim d4"><span class="prompt">$</span><span>./build.sh &amp;&amp; open gupiao.app</span></div>
+        <div class="anim d5" style="margin-top:6px">
+          <button class="replay-cta" id="outroReplay" type="button">↻ 重新播放介绍视频</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="caption-bar" id="captionBar" aria-live="polite"></div>
+
+  <nav class="controls" aria-label="视频播放控制">
+    <button class="ctrl-btn" id="prevBtn" type="button" aria-label="上一幕" title="上一幕 (←)">⏮</button>
+    <button class="ctrl-btn primary" id="playBtn" type="button" aria-label="播放或暂停" title="播放 / 暂停 (Space)">⏸</button>
+    <button class="ctrl-btn" id="nextBtn" type="button" aria-label="下一幕" title="下一幕 (→)">⏭</button>
+    <span class="scene-tag" id="sceneTag">开场</span>
+    <div class="timeline" id="timeline" role="slider" aria-label="播放进度"></div>
+    <span class="time-label" id="timeLabel">00:00 / 01:04</span>
+    <button class="speed-btn" id="speedBtn" type="button" title="切换倍速">1x</button>
+    <button class="ctrl-btn" id="soundBtn" type="button" aria-label="开关柔和音效" title="开启 / 关闭提示音">🔇</button>
+    <button class="ctrl-btn" id="fsBtn" type="button" aria-label="全屏播放" title="全屏 (F)">⛶</button>
+  </nav>
+</div>
+
+<script>
+(() => {
+  const scenes = Array.from(document.querySelectorAll('.scene'));
+  const durations = scenes.map(s => Number(s.dataset.duration) || 6);
+  const totalDuration = durations.reduce((a, b) => a + b, 0);
+  const starts = [];
+  let acc = 0;
+  for (const d of durations) { starts.push(acc); acc += d; }
+
+  const timelineEl = document.getElementById('timeline');
+  const segFills = durations.map((d, i) => {
+    const track = document.createElement('div');
+    track.className = 'seg-track';
+    track.style.flex = String(d);
+    track.title = scenes[i].dataset.name || `第 ${i + 1} 幕`;
+    const fill = document.createElement('div');
+    fill.className = 'seg-fill';
+    track.appendChild(fill);
+    track.addEventListener('click', (e) => {
+      e.stopPropagation();
+      seekTo(starts[i]);
+      play();
+    });
+    timelineEl.appendChild(track);
+    return fill;
+  });
+
+  const playBtn = document.getElementById('playBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const speedBtn = document.getElementById('speedBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  const fsBtn = document.getElementById('fsBtn');
+  const outroReplay = document.getElementById('outroReplay');
+  const timeLabel = document.getElementById('timeLabel');
+  const sceneTag = document.getElementById('sceneTag');
+  const captionBar = document.getElementById('captionBar');
+  const liveTicker = document.getElementById('liveTicker');
+
+  // Subtle Web Audio chime
+  let audioCtx = null;
+  let soundOn = false;
+  function playChime(freq = 523.25) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.04, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    } catch (_) {}
+  }
+
+  let playing = true;
+  let speed = 1;
+  let elapsed = 0;
+  let activeIdx = -1;
+  let lastTs = null;
+
+  function fmt(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function applySceneSubAnimations(idx, localT, dur) {
+    // Scene 2: cycle format cards & top ticker
+    if (idx === 1) {
+      const cards = document.querySelectorAll('#fmtStack .format-card');
+      const step = Math.min(cards.length - 1, Math.floor((localT / dur) * cards.length));
+      cards.forEach((c, i) => c.classList.toggle('active-fmt', i === step));
+      const presets = [
+        '<span>上证</span><span class="up">+0.86%</span><span class="sep">·</span><span>茅台</span><span class="up">+1.84%</span>',
+        '<span>茅台</span><span>1532.00</span><span class="up">+27.70 +1.84%</span>',
+        '<span>日</span><span class="up">+2,396</span><span class="sep">·</span><span>总</span><span class="up">+18,450</span>',
+        '<span>📈</span>'
+      ];
+      liveTicker.innerHTML = presets[step];
+      liveTicker.classList.add('highlight');
+    } else if (idx === 4) {
+      // Scene 5: snap/align HUDs then Boss mode
+      const mock = document.getElementById('desktopMock');
+      const st = document.getElementById('desktopState');
+      if (localT < 2.2) {
+        mock.classList.remove('aligned', 'boss');
+        st.textContent = '自由拖动 → 靠近边缘自动吸附';
+        liveTicker.innerHTML = '<span>茅台</span><span class="up">1532.00 +1.84%</span>';
+        liveTicker.classList.remove('highlight');
+      } else if (localT < 4.6) {
+        mock.classList.add('aligned');
+        mock.classList.remove('boss');
+        st.textContent = '右键「对齐全部胶囊」→ 右侧整齐排布';
+        liveTicker.innerHTML = '<span>茅台</span><span class="up">1532.00 +1.84%</span>';
+        liveTicker.classList.remove('highlight');
+      } else if (localT < 6.8) {
+        mock.classList.add('aligned', 'boss');
+        st.textContent = '按下 ⌥H → 菜单栏与浮窗一键隐身';
+        liveTicker.innerHTML = '<span>鱼</span>';
+        liveTicker.classList.add('highlight');
+      } else {
+        mock.classList.add('aligned');
+        mock.classList.remove('boss');
+        st.textContent = '再按 ⌥H → 无缝恢复';
+        liveTicker.innerHTML = '<span>上证</span><span class="up">+0.86%</span><span class="sep">|</span><span>茅台</span><span class="up">1532.00</span>';
+        liveTicker.classList.remove('highlight');
+      }
+    } else {
+      liveTicker.innerHTML = '<span>上证</span><span class="up">+0.86%</span><span class="sep">|</span><span>茅台</span><span class="up">1532.00</span><span class="sep">|</span><span>盈</span><span class="up">+2,396</span>';
+      liveTicker.classList.remove('highlight');
+    }
+
+    // Scene 4: toggle intraday -> K-line tab
+    if (idx === 3) {
+      const segs = document.querySelectorAll('#detailSeg .seg-item');
+      const cm = document.getElementById('chartMinute');
+      const ck = document.getElementById('chartKline');
+      const tabOrder = [0, 3, 4, 5];
+      const pick = tabOrder[Math.min(tabOrder.length - 1, Math.floor((localT / dur) * tabOrder.length))];
+      segs.forEach((el, i) => el.classList.toggle('on', i === pick));
+      const isMin = pick === 0;
+      cm.style.display = isMin ? 'block' : 'none';
+      ck.style.display = isMin ? 'none' : 'block';
+    }
+
+    // Scene 6: toggle PnL curve -> Holdings distribution
+    if (idx === 5) {
+      const showHold = localT >= dur * 0.48;
+      document.getElementById('pnlCurveBody').style.display = showHold ? 'none' : 'flex';
+      document.getElementById('pnlHoldBody').style.display = showHold ? 'flex' : 'none';
+      document.getElementById('pnlTabCurve').className = showHold ? 'win-pill neutral' : 'win-pill active';
+      document.getElementById('pnlTabHold').className = showHold ? 'win-pill active' : 'win-pill neutral';
+      document.getElementById('pnlWin').classList.toggle('show-holdings', showHold);
+    }
+  }
+
+  function render() {
+    let idx = scenes.length - 1;
+    for (let i = 0; i < scenes.length; i++) {
+      if (elapsed < starts[i] + durations[i]) { idx = i; break; }
+    }
+    const localT = Math.max(0, elapsed - starts[idx]);
+
+    if (idx !== activeIdx) {
+      scenes.forEach((s, i) => {
+        s.classList.toggle('active', i === idx);
+        s.classList.toggle('exit', i < idx);
+      });
+      if (activeIdx !== -1) playChime(440 + idx * 42);
+      activeIdx = idx;
+      sceneTag.textContent = scenes[idx].dataset.name || '';
+      captionBar.textContent = scenes[idx].dataset.caption || '';
+    }
+
+    for (let i = 0; i < segFills.length; i++) {
+      let ratio = 0;
+      if (i < idx) ratio = 1;
+      else if (i === idx) ratio = Math.min(1, localT / durations[i]);
+      segFills[i].style.transform = `scaleX(${ratio})`;
+    }
+
+    timeLabel.textContent = `${fmt(elapsed)} / ${fmt(totalDuration)}`;
+    applySceneSubAnimations(idx, localT, durations[idx]);
+  }
+
+  function seekTo(t) {
+    elapsed = Math.max(0, Math.min(totalDuration - 0.001, t));
+    render();
+  }
+
+  function play() {
+    if (elapsed >= totalDuration - 0.05) elapsed = 0;
+    playing = true;
+    playBtn.textContent = '⏸';
+    lastTs = null;
+  }
+
+  function pause() {
+    playing = false;
+    playBtn.textContent = '▶';
+    lastTs = null;
+  }
+
+  function stepScene(delta) {
+    const target = Math.max(0, Math.min(scenes.length - 1, activeIdx + delta));
+    seekTo(starts[target]);
+  }
+
+  playBtn.addEventListener('click', () => (playing ? pause() : play()));
+  prevBtn.addEventListener('click', () => stepScene(-1));
+  nextBtn.addEventListener('click', () => stepScene(1));
+  outroReplay.addEventListener('click', () => { seekTo(0); play(); });
+
+  const speeds = [1, 1.25, 1.5];
+  let sIdx = 0;
+  speedBtn.addEventListener('click', () => {
+    sIdx = (sIdx + 1) % speeds.length;
+    speed = speeds[sIdx];
+    speedBtn.textContent = `${speed}x`;
+    speedBtn.classList.toggle('on', speed !== 1);
+  });
+
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    if (soundOn) playChime(587.33);
+  });
+
+  fsBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+    else if (e.code === 'ArrowRight') { stepScene(1); }
+    else if (e.code === 'ArrowLeft') { stepScene(-1); }
+    else if (e.key === 'f' || e.key === 'F') { fsBtn.click(); }
+    else if (e.key === 'r' || e.key === 'R') { seekTo(0); play(); }
+  });
+
+  function tick(ts) {
+    if (playing) {
+      if (lastTs == null) lastTs = ts;
+      const dt = Math.min(0.1, (ts - lastTs) / 1000) * speed;
+      lastTs = ts;
+      elapsed += dt;
+      if (elapsed >= totalDuration) {
+        elapsed = totalDuration;
+        render();
+        pause();
+      } else {
+        render();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  render();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
