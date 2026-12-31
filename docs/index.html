@@ -15,11 +15,6 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- 背景特效层（固定铺满视口，pointer-events: none 不遮挡任何点击） -->
-  <canvas id="bg-fx" aria-hidden="true"></canvas>
-  <div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="bg-grid" aria-hidden="true"></div>
-
   <!-- 内联矢量图标库 -->
   <svg class="svg-sprite" aria-hidden="true" width="0" height="0" focusable="false">
     <defs>
@@ -29,6 +24,15 @@
         <rect x="5.3" y="8.1" width="1.5" height="2.5" rx=".75" fill="currentColor"/>
         <rect x="7.4" y="6.7" width="1.5" height="3.9" rx=".75" fill="currentColor"/>
         <rect x="9.5" y="5.2" width="1.5" height="5.4" rx=".75" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-chart" viewBox="0 0 16 16">
+        <path d="M3.4 3.6v9.5M7.4 2v11M11.4 5v8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+        <rect x="2.2" y="6.2" width="2.4" height="4.4" rx=".9" fill="currentColor"/>
+        <rect x="6.2" y="4.2" width="2.4" height="5.4" rx=".9" fill="currentColor"/>
+        <rect x="10.2" y="5.4" width="2.4" height="5.8" rx=".9" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-trend" viewBox="0 0 16 16">
+        <path d="M1.8 11.8 5.6 7.8l3 2 5-5.8M10.2 3.8h3.8V7.6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
       <symbol id="i-fish" viewBox="0 0 16 16">
         <path fill="currentColor" fill-rule="evenodd" d="M1.4 8C3.2 5.4 5.6 4 8 4c1.4 0 2.8.5 3.7 1.4l2.6-2.8c.4-.4 1-.1 1 .4v9.9c0 .5-.6.8-1 .4l-2.6-2.8c-.9.9-2.3 1.4-3.7 1.4-2.4 0-4.8-1.4-6.6-4Zm5.8-.4a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Z"/>
@@ -355,17 +359,56 @@
       <div class="container">
         <div class="sec-head reveal">
           <p class="eyebrow">VISUAL SYSTEM</p>
-          <h2>原生质感，<span class="grad-mix">统一克制</span>。</h2>
+          <h2>原生质感，统一克制。</h2>
         </div>
-        <div class="gallery">
-          <figure class="gcard glow reveal">
-            <div class="g-img"><img src="assets/appicon-preview.png" loading="lazy" alt="余光 Glimpse 应用图标多尺寸预览"></div>
-            <figcaption><strong>应用图标</strong><span>曜石玻璃底座 · 10 档 Retina</span></figcaption>
-          </figure>
-          <figure class="gcard glow reveal">
-            <div class="g-img"><img src="assets/menubar-icons-preview.png" loading="lazy" alt="余光菜单栏矢量图标预览"></div>
-            <figcaption><strong>菜单栏矢量图</strong><span>Alpha 镂空 · 双主题自适应</span></figcaption>
-          </figure>
+        <div class="visual-grid">
+          <div class="vcard reveal">
+            <div class="vcard-head">
+              <div>
+                <h3>应用图标</h3>
+                <p>曜石玻璃底座 · 10 档 Retina 尺寸</p>
+              </div>
+              <div class="seg-toggle" id="icon-theme-toggle" role="group" aria-label="图标背景切换">
+                <button type="button" class="is-active" data-theme="dark">深色</button>
+                <button type="button" data-theme="light">浅色</button>
+              </div>
+            </div>
+            <div class="icon-stage" id="icon-stage">
+              <div class="icon-showcase">
+                <div class="icon-hero-wrap">
+                  <img src="assets/icon-512.png" width="116" height="116" alt="余光 Glimpse 应用图标">
+                  <span>512px</span>
+                </div>
+                <div class="icon-sizes">
+                  <div class="icon-sz"><img src="assets/icon-512.png" width="64" height="64" alt=""><span>64</span></div>
+                  <div class="icon-sz"><img src="assets/icon-64.png" width="32" height="32" alt=""><span>32</span></div>
+                  <div class="icon-sz"><img src="assets/icon-32.png" width="16" height="16" alt=""><span>16</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="vcard reveal">
+            <div class="vcard-head">
+              <div>
+                <h3>菜单栏矢量图标</h3>
+                <p>纯 Alpha 镂空模板图 · 无 Emoji</p>
+              </div>
+              <div class="seg-toggle" id="bar-theme-toggle" role="group" aria-label="菜单栏背景切换">
+                <button type="button" class="is-active" data-theme="dark">深色</button>
+                <button type="button" data-theme="light">浅色</button>
+              </div>
+            </div>
+            <div class="bar-stage" id="bar-stage">
+              <div class="bar-grid">
+                <div class="bar-item"><div class="bar-glyph">&lt;svg&gt;<use href="#i-eye"/>&lt;/svg&gt;</div><span>余光</span></div>
+                <div class="bar-item"><div class="bar-glyph">&lt;svg&gt;<use href="#i-chart"/>&lt;/svg&gt;</div><span>K 线</span></div>
+                <div class="bar-item"><div class="bar-glyph">&lt;svg&gt;<use href="#i-trend"/>&lt;/svg&gt;</div><span>趋势</span></div>
+                <div class="bar-item"><div class="bar-glyph">&lt;svg&gt;<use href="#i-fish"/>&lt;/svg&gt;</div><span>摸鱼</span></div>
+                <div class="bar-item"><div class="bar-glyph">&lt;svg&gt;<use href="#i-wave"/>&lt;/svg&gt;</div><span>微澜</span></div>
+                <div class="bar-item"><div class="bar-glyph">&lt;svg&gt;<use href="#i-dot"/>&lt;/svg&gt;</div><span>圆点</span></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

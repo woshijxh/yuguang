@@ -289,6 +289,23 @@
     });
   }
 
+  // ---------- 视觉系统：深/浅预览切换 ----------
+  const bindStageTheme = (toggleId, stageId) => {
+    const toggle = document.getElementById(toggleId);
+    const stage = document.getElementById(stageId);
+    if (!toggle || !stage) return;
+    const buttons = toggle.querySelectorAll('button');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isLight = btn.dataset.theme === 'light';
+        stage.classList.toggle('is-light', isLight);
+        buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+    });
+  };
+  bindStageTheme('icon-theme-toggle', 'icon-stage');
+  bindStageTheme('bar-theme-toggle', 'bar-stage');
+
   // ---------- 滚动高亮顶部导航 ----------
   const navAnchors = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
   const sections = navAnchors
