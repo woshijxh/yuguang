@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>余光 · Glimpse — 把 K 线藏进菜单栏</title>
-  <meta name="description" content="余光（Glimpse）：macOS 菜单栏轻看盘。液态玻璃、纯矢量摸鱼图标、一键黑白、自选分组与桌面钉窗，开源免费。">
-  <meta name="theme-color" content="#06080c">
+  <meta name="description" content="余光（Glimpse）：macOS 菜单栏轻看盘。液态玻璃、纯矢量摸鱼图标、深色与一键黑白模式、自选分组与桌面钉窗，开源免费。">
+  <meta name="theme-color" content="#05070b">
   <meta property="og:title" content="余光 · Glimpse — 把 K 线藏进菜单栏">
-  <meta property="og:description" content="macOS 菜单栏轻看盘。液态玻璃、摸鱼隐身、一键黑白，原生 Swift 零依赖。">
+  <meta property="og:description" content="macOS 菜单栏轻看盘。液态玻璃、摸鱼隐身、深色与一键黑白，原生 Swift 零依赖。">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/appicon-preview.png">
   <link rel="icon" type="image/png" href="assets/icon-64.png">
@@ -15,6 +15,11 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- 背景特效层（固定铺满视口，pointer-events: none 不遮挡任何点击） -->
+  <canvas id="bg-fx" aria-hidden="true"></canvas>
+  <div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
   <!-- 内联矢量图标库 -->
   <svg class="svg-sprite" aria-hidden="true" width="0" height="0" focusable="false">
     <defs>
@@ -50,362 +55,327 @@
     </defs>
   </svg>
 
-  <!-- 顶部导航 -->
+  <!-- 固定顶部导航条 -->
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="#top" data-scroll="top">
+      <a class="brand" href="#top" data-page-target="0">
         <img src="assets/icon-64.png" width="30" height="30" alt="">
         <span>余光 <em>Glimpse</em></span>
       </a>
       <nav class="nav-links" id="nav-links" aria-label="主导航">
-        <a href="#needs" data-scroll="needs">核心价值</a>
-        <a href="#features" data-scroll="features">特色功能</a>
-        <a href="#design" data-scroll="design">视觉细节</a>
-        <a href="#download" data-scroll="download">下载</a>
+        <a href="#top" class="is-active" data-page-target="0">首页</a>
+        <a href="#needs" data-page-target="1">核心价值</a>
+        <a href="#features" data-page-target="2">特色功能</a>
+        <a href="#darkmode" data-page-target="3">深色模式</a>
+        <a href="#design" data-page-target="4">原生质感</a>
+        <a href="#download" data-page-target="5">下载</a>
       </nav>
       <div class="nav-actions">
         <a class="icon-btn" href="https://github.com/woshijxh/yuguang" target="_blank" rel="noopener noreferrer" aria-label="GitHub 开源仓库" title="GitHub">
           <svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg>
         </a>
-        <a class="btn btn-primary btn-sm" href="#download" data-scroll="download">下载</a>
+        <a class="btn btn-primary btn-sm" href="#download" data-page-target="5">下载</a>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-label="菜单" aria-expanded="false" aria-controls="nav-links">
           <span></span><span></span>
         </button>
       </div>
     </div>
+    <div class="nav-progress" aria-hidden="true"><i id="nav-progress-bar"></i></div>
   </header>
 
-  <main id="main">
-    <!-- HERO -->
-    <section class="hero" id="top">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="chips">
-            <span class="chip chip-live">开源免费</span>
-            <span class="chip">原生 Swift</span>
-            <span class="chip">macOS 26.0+</span>
-          </div>
-          <h1>把 <span class="grad-red">K 线</span>，<br>藏进<span class="grad-mix">菜单栏</span>。</h1>
-          <p class="hero-sub">不占 Dock，不打断工作。液态玻璃、纯矢量摸鱼图标、一键黑白与桌面钉窗，一眼看盘。</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary btn-lg btn-shine" href="https://github.com/woshijxh/yuguang/releases/latest" target="_blank" rel="noopener noreferrer">
-              <svg width="16" height="16" aria-hidden="true"><use href="#i-dl"/></svg>
-              立即下载
-            </a>
-            <a class="btn btn-ghost btn-lg" href="https://github.com/woshijxh/yuguang" target="_blank" rel="noopener noreferrer">
-              <svg width="16" height="16" aria-hidden="true"><use href="#i-github"/></svg>
-              查看源码
-            </a>
-          </div>
-          <p class="hero-meta">v1.0.0 · 2.7 MB · 零依赖 · 无遥测</p>
-        </div>
+  <!-- 右侧分页圆点 -->
+  <aside class="pager-dots" aria-label="页面导航">
+    <button type="button" class="pager-dot is-active" data-page-target="0" aria-label="首页" title="首页"></button>
+    <button type="button" class="pager-dot" data-page-target="1" aria-label="核心价值" title="核心价值"></button>
+    <button type="button" class="pager-dot" data-page-target="2" aria-label="特色功能" title="特色功能"></button>
+    <button type="button" class="pager-dot" data-page-target="3" aria-label="深色模式" title="深色模式"></button>
+    <button type="button" class="pager-dot" data-page-target="4" aria-label="原生质感" title="原生质感"></button>
+    <button type="button" class="pager-dot" data-page-target="5" aria-label="下载" title="下载"></button>
+  </aside>
 
-        <div class="hero-visual" id="hero-visual">
-          <div class="hero-stage" id="hero-stage">
-            <img class="hero-icon" src="assets/icon-1024.png" width="112" height="112" alt="余光 Glimpse 图标">
-            <div class="mock-bar">
-              <span class="mb-t">上证 <b class="down">3888.37 −1.22%</b></span>
-              <span class="mb-t mb-hide">深成 <b class="down">13317 −2.34%</b></span>
-              <span class="mb-sp"></span>
-              <span class="mb-time">14:35</span>
+  <main id="main" class="pages-viewport">
+    <!-- 第 1 页：HERO -->
+    <section class="page is-active" id="top">
+      <div class="page-inner">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="chips anim" style="--d:0">
+              <span class="chip chip-live">开源免费</span>
+              <span class="chip">原生 Swift</span>
+              <span class="chip">macOS 26.0+</span>
             </div>
-            <div class="mock-pop">
-              <div class="mp-head">
-                <span>自选行情</span>
-                <span class="mp-live"><i></i>交易中</span>
-              </div>
-              <div class="mp-cards">
-                <div class="mp-c"><div class="mp-ct"><span>上证</span><span>8697亿</span></div><strong>3888.37</strong><em class="down">−1.22%</em></div>
-                <div class="mp-c"><div class="mp-ct"><span>深成</span><span>1.2万亿</span></div><strong>13317</strong><em class="down">−2.34%</em></div>
-                <div class="mp-c"><div class="mp-ct"><span>创业板</span><span>4119亿</span></div><strong>3288.95</strong><em class="down">−2.68%</em></div>
-              </div>
-              <div class="mp-pills">
-                <span class="active">默认</span><span>观察池</span><span>＋</span>
-              </div>
-              <div class="mp-rows">
-                <div class="mp-r"><span>贵州茅台</span><b>1330.00</b><em class="up">+2.40%</em></div>
-                <div class="mp-r"><span>宁德时代</span><b>245.10</b><em class="down">−1.18%</em></div>
-                <div class="mp-r"><span>腾讯控股</span><b>398.40</b><em class="up">+0.86%</em></div>
-                <div class="mp-r"><span>沪深300</span><b>4488.12</b><em class="down">−0.74%</em></div>
-              </div>
+            <h1 class="anim" style="--d:1">把 <span class="grad-red">K 线</span>，<br>藏进<span class="grad-mix">菜单栏</span>。</h1>
+            <p class="hero-sub anim" style="--d:2">不占 Dock，不打断工作。液态玻璃、纯矢量摸鱼图标、深色与一键黑白模式、桌面钉窗，一眼看盘。</p>
+            <div class="hero-actions anim" style="--d:3">
+              <a class="btn btn-primary btn-lg btn-shine" href="https://github.com/woshijxh/yuguang/releases/latest" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" aria-hidden="true"><use href="#i-dl"/></svg>
+                立即下载
+              </a>
+              <a class="btn btn-ghost btn-lg" href="https://github.com/woshijxh/yuguang" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" aria-hidden="true"><use href="#i-github"/></svg>
+                查看源码
+              </a>
             </div>
-            <div class="ftag ftag-a"><i class="up">◆</i>液态玻璃</div>
-            <div class="ftag ftag-b"><i class="down">✦</i>纯矢量图标</div>
-            <div class="ftag ftag-c"><i>⌥</i>⌥H 隐身</div>
+            <p class="hero-meta anim" style="--d:4">v1.0.0 · 2.7 MB · 零依赖 · 无遥测</p>
           </div>
-        </div>
-      </div>
 
-      <!-- 精简指标条 -->
-      <div class="container stats reveal">
-        <div><strong>2.7<span>MB</span></strong><span>完整安装包</span></div>
-        <div><strong>0<span>依赖</span></strong><span>原生 Swift</span></div>
-        <div><strong>22<span>+</span></strong><span>可配字段</span></div>
-        <div><strong>100<span>%</span></strong><span>本地数据</span></div>
-      </div>
-    </section>
+          <div class="hero-visual anim" style="--d:2" id="hero-visual">
+            <div class="hero-stage" id="hero-stage">
+              <img class="hero-icon" src="assets/icon-1024.png" width="112" height="112" alt="余光 Glimpse 图标">
+              <div class="mock-bar">
+                <span class="mb-t">上证 <b class="down">3888.37 −1.22%</b></span>
+                <span class="mb-t mb-hide">深成 <b class="down">13317 −2.34%</b></span>
+                <span class="mb-sp"></span>
+                <span class="mb-time">14:35</span>
+              </div>
+              <div class="mock-pop">
+                <div class="mp-head">
+                  <span>自选行情</span>
+                  <span class="mp-live"><i></i>交易中</span>
+                </div>
+                <div class="mp-cards">
+                  <div class="mp-c"><div class="mp-ct"><span>上证</span><span>8697亿</span></div><strong>3888.37</strong><em class="down">−1.22%</em></div>
+                  <div class="mp-c"><div class="mp-ct"><span>深成</span><span>1.2万亿</span></div><strong>13317</strong><em class="down">−2.34%</em></div>
+                  <div class="mp-c"><div class="mp-ct"><span>创业板</span><span>4119亿</span></div><strong>3288.95</strong><em class="down">−2.68%</em></div>
+                </div>
+                <div class="mp-pills">
+                  <span class="active">默认</span><span>观察池</span><span>＋</span>
+                </div>
+                <div class="mp-rows">
+                  <div class="mp-r"><span>贵州茅台</span><b>1330.00</b><em class="up">+2.40%</em></div>
+                  <div class="mp-r"><span>宁德时代</span><b>245.10</b><em class="down">−1.18%</em></div>
+                  <div class="mp-r"><span>腾讯控股</span><b>398.40</b><em class="up">+0.86%</em></div>
+                  <div class="mp-r"><span>沪深300</span><b>4488.12</b><em class="down">−0.74%</em></div>
+                </div>
+              </div>
+              <div class="ftag ftag-a"><i class="up">◆</i>液态玻璃</div>
+              <div class="ftag ftag-b"><i class="down">✦</i>纯矢量图标</div>
+              <div class="ftag ftag-c"><i>⌥</i>⌥H 隐身</div>
+            </div>
+          </div>
+        </div>
 
-    <!-- 核心价值：极简三栏 -->
-    <section class="section" id="needs">
-      <div class="container">
-        <div class="sec-head reveal">
-          <p class="eyebrow">WHY GLIMPSE</p>
-          <h2>看盘，本不该<span class="grad-mix">打断工作</span>。</h2>
+        <div class="container stats anim" style="--d:5">
+          <div><strong>2.7<span>MB</span></strong><span>完整安装包</span></div>
+          <div><strong>0<span>依赖</span></strong><span>原生 Swift</span></div>
+          <div><strong>22<span>+</span></strong><span>可配字段</span></div>
+          <div><strong>100<span>%</span></strong><span>本地数据</span></div>
         </div>
-        <div class="needs-grid">
-          <div class="ncard glow reveal">
-            <span class="n-num">01</span>
-            <h3>告别切窗</h3>
-            <p>抬头瞥一眼状态栏，<code>⌥H</code> 一秒隐身。</p>
-          </div>
-          <div class="ncard glow reveal">
-            <span class="n-num">02</span>
-            <h3>轻量纯净</h3>
-            <p>2.7 MB 零依赖，无广告、无账号、无遥测。</p>
-          </div>
-          <div class="ncard glow reveal">
-            <span class="n-num">03</span>
-            <h3>一屏闭环</h3>
-            <p>分时、K 线、五档盘口与提醒，全在应用内。</p>
-          </div>
-        </div>
+
+        <button type="button" class="scroll-cue anim" style="--d:6" data-page-target="1" aria-label="下一页">
+          <span>向下滚动</span>
+          <i></i>
+        </button>
       </div>
     </section>
 
-    <!-- 特色功能：高颜值交互 Bento -->
-    <section class="section" id="features">
-      <div class="container">
-        <div class="sec-head reveal">
-          <p class="eyebrow">FEATURES</p>
-          <h2>可以直接玩的<span class="grad-mix">特色功能</span>。</h2>
+    <!-- 第 2 页：核心价值 -->
+    <section class="page" id="needs">
+      <div class="page-inner">
+        <div class="container">
+          <div class="sec-head anim" style="--d:0">
+            <p class="eyebrow">WHY GLIMPSE</p>
+            <h2>看盘，本不该<span class="grad-mix">打断工作</span>。</h2>
+          </div>
+          <div class="needs-grid">
+            <div class="ncard glow anim" style="--d:1">
+              <span class="n-num">01</span>
+              <h3>告别切窗</h3>
+              <p>抬头瞥一眼状态栏，<code>⌥H</code> 一秒隐身。</p>
+            </div>
+            <div class="ncard glow anim" style="--d:2">
+              <span class="n-num">02</span>
+              <h3>轻量纯净</h3>
+              <p>2.7 MB 零依赖，无广告、无账号、无遥测。</p>
+            </div>
+            <div class="ncard glow anim" style="--d:3">
+              <span class="n-num">03</span>
+              <h3>一屏闭环</h3>
+              <p>分时、K 线、五档盘口与提醒，全在应用内。</p>
+            </div>
+          </div>
         </div>
+      </div>
+    </section>
 
-        <div class="bento">
-          <!-- 01 液态玻璃 -->
-          <article class="bcard span-7 glow reveal">
-            <div class="b-top">
-              <span class="b-tag">01 · LIQUID GLASS</span>
-              <h3>液态玻璃，随心通透</h3>
-              <p>0–100% 透明度连续可调，全局实时同步。</p>
-            </div>
-            <div class="glass-demo" id="glass-demo">
-              <div class="glass-bg" aria-hidden="true"><i></i><i></i><i></i></div>
-              <div class="glass-card" aria-hidden="true">
-                <div class="gc-head"><span>自选行情</span><span class="down">● 交易中</span></div>
-                <div class="gc-row"><span>贵州茅台</span><b>1330.00</b><em class="up">+2.40%</em></div>
-                <div class="gc-row"><span>宁德时代</span><b>245.10</b><em class="down">−1.18%</em></div>
-                <div class="gc-row"><span>腾讯控股</span><b>398.40</b><em class="up">+0.86%</em></div>
-              </div>
-              <div class="glass-ctrl">
-                <span>极透</span>
-                <input id="glass-range" type="range" min="0" max="100" value="30" aria-label="调整背景不透明度">
-                <span>实底</span>
-                <output id="glass-value" for="glass-range">30%</output>
-              </div>
-            </div>
-          </article>
+    <!-- 第 3 页：特色功能交互 Bento -->
+    <section class="page" id="features">
+      <div class="page-inner">
+        <div class="container">
+          <div class="sec-head anim" style="--d:0">
+            <p class="eyebrow">FEATURES</p>
+            <h2>可以直接玩的<span class="grad-mix">特色功能</span>。</h2>
+          </div>
 
-          <!-- 02 摸鱼隐身 -->
-          <article class="bcard span-5 glow reveal">
-            <div class="b-top">
-              <span class="b-tag">02 · STEALTH MODE</span>
-              <h3>摸鱼，优雅隐身</h3>
-              <p>纯矢量模板图，无 Emoji，双主题自适应。</p>
-            </div>
-            <div class="stealth-demo">
-              <div class="s-bar">
-                <span class="s-ic"><svg><use id="stealth-use" href="#i-eye"/></svg></span>
-                <span class="s-name" id="stealth-name">余光</span>
-                <span class="s-sep"></span>
-                <span class="s-tip">已隐身</span>
-                <span class="s-kbd">⌥H</span>
+          <div class="bento">
+            <article class="bcard span-7 glow anim" style="--d:1">
+              <div class="b-top">
+                <span class="b-tag">01 · LIQUID GLASS</span>
+                <h3>液态玻璃，随心通透</h3>
+                <p>0–100% 透明度连续可调，全局实时同步。</p>
               </div>
-              <div class="s-grid" id="icon-picker">
-                <button type="button" class="s-btn is-active" data-icon="eye" data-label="余光"><svg><use href="#i-eye"/></svg><span>余光</span></button>
-                <button type="button" class="s-btn" data-icon="fish" data-label="摸鱼"><svg><use href="#i-fish"/></svg><span>摸鱼</span></button>
-                <button type="button" class="s-btn" data-icon="wave" data-label="微澜"><svg><use href="#i-wave"/></svg><span>微澜</span></button>
-                <button type="button" class="s-btn" data-icon="dot" data-label="圆点"><svg><use href="#i-dot"/></svg><span>圆点</span></button>
+              <div class="glass-demo" id="glass-demo">
+                <div class="glass-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="glass-card" aria-hidden="true">
+                  <div class="gc-head"><span>自选行情</span><span class="down">● 交易中</span></div>
+                  <div class="gc-row"><span>贵州茅台</span><b>1330.00</b><em class="up">+2.40%</em></div>
+                  <div class="gc-row"><span>宁德时代</span><b>245.10</b><em class="down">−1.18%</em></div>
+                  <div class="gc-row"><span>腾讯控股</span><b>398.40</b><em class="up">+0.86%</em></div>
+                </div>
+                <div class="glass-ctrl">
+                  <span>极透</span>
+                  <input id="glass-range" type="range" min="0" max="100" value="30" aria-label="调整背景不透明度">
+                  <span>实底</span>
+                  <output id="glass-value" for="glass-range">30%</output>
+                </div>
               </div>
-            </div>
-          </article>
+            </article>
 
-          <!-- 03 一键黑白 -->
-          <article class="bcard span-4 glow reveal">
-            <div class="b-top">
-              <span class="b-tag">03 · MONOCHROME</span>
-              <h3>一键黑白</h3>
-              <p>全应用去色，只留数字。</p>
-            </div>
-            <div class="mono-demo" id="mono-demo">
-              <div class="mono-box">
-                <div class="m-head"><span>贵州茅台</span><em class="up">+2.40%</em></div>
-                <svg viewBox="0 0 220 62" class="m-svg">
-                  <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5d72" stop-opacity=".32"/><stop offset="1" stop-color="#ff5d72" stop-opacity="0"/></linearGradient></defs>
-                  <path d="M2 50C24 44 38 52 56 38s28-14 44-8 24-18 40-12 26-8 40-4 20-10 38-8v46H2Z" fill="url(#mg)"/>
-                  <path d="M2 50C24 44 38 52 56 38s28-14 44-8 24-18 40-12 26-8 40-4 20-10 38-8" fill="none" stroke="#ff5d72" stroke-width="2" stroke-linecap="round"/>
-                </svg>
+            <article class="bcard span-5 glow anim" style="--d:2">
+              <div class="b-top">
+                <span class="b-tag">02 · STEALTH MODE</span>
+                <h3>摸鱼，优雅隐身</h3>
+                <p>纯矢量模板图，无 Emoji，双主题自适应。</p>
               </div>
-              <div class="m-ctrl">
-                <span class="is-on" id="mono-lbl-color">彩色</span>
-                <button type="button" class="switch" id="mono-toggle" role="switch" aria-checked="false" aria-label="切换黑白模式"><span></span></button>
-                <span id="mono-lbl-mono">黑白</span>
+              <div class="stealth-demo">
+                <div class="s-bar">
+                  <span class="s-ic"><svg><use id="stealth-use" href="#i-eye"/></svg></span>
+                  <span class="s-name" id="stealth-name">余光</span>
+                  <span class="s-sep"></span>
+                  <span class="s-tip">已隐身</span>
+                  <span class="s-kbd">⌥H</span>
+                </div>
+                <div class="s-grid" id="icon-picker">
+                  <button type="button" class="s-btn is-active" data-icon="eye" data-label="余光"><svg><use href="#i-eye"/></svg><span>余光</span></button>
+                  <button type="button" class="s-btn" data-icon="fish" data-label="摸鱼"><svg><use href="#i-fish"/></svg><span>摸鱼</span></button>
+                  <button type="button" class="s-btn" data-icon="wave" data-label="微澜"><svg><use href="#i-wave"/></svg><span>微澜</span></button>
+                  <button type="button" class="s-btn" data-icon="dot" data-label="圆点"><svg><use href="#i-dot"/></svg><span>圆点</span></button>
+                </div>
               </div>
-            </div>
-          </article>
+            </article>
 
-          <!-- 04 分组自选 -->
-          <article class="bcard span-4 glow reveal">
-            <div class="b-top">
-              <span class="b-tag">04 · WATCHLISTS</span>
-              <h3>分组自选</h3>
-              <p>多组独立，拖拽即整理。</p>
-            </div>
-            <div class="groups-demo" id="groups-demo">
-              <div class="gtabs">
-                <button type="button" class="gtab is-active" data-group="a">默认</button>
-                <button type="button" class="gtab" data-group="b">观察池</button>
-                <button type="button" class="gtab" data-group="c">科技</button>
+            <article class="bcard span-4 glow anim" style="--d:3">
+              <div class="b-top">
+                <span class="b-tag">03 · MONOCHROME</span>
+                <h3>一键黑白</h3>
+                <p>全应用去色，只留数字。</p>
               </div>
-              <div class="glist is-active" data-group="a">
-                <div class="grow"><span>贵州茅台</span><b>1330.00</b><em class="up">+2.40%</em></div>
-                <div class="grow"><span>宁德时代</span><b>245.10</b><em class="down">−1.18%</em></div>
-                <div class="grow"><span>腾讯控股</span><b>398.40</b><em class="up">+0.86%</em></div>
+              <div class="mono-demo" id="mono-demo">
+                <div class="mono-box">
+                  <div class="m-head"><span>贵州茅台</span><em class="up">+2.40%</em></div>
+                  <svg viewBox="0 0 220 62" class="m-svg">
+                    <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5d72" stop-opacity=".32"/><stop offset="1" stop-color="#ff5d72" stop-opacity="0"/></linearGradient></defs>
+                    <path d="M2 50C24 44 38 52 56 38s28-14 44-8 24-18 40-12 26-8 40-4 20-10 38-8v46H2Z" fill="url(#mg)"/>
+                    <path d="M2 50C24 44 38 52 56 38s28-14 44-8 24-18 40-12 26-8 40-4 20-10 38-8" fill="none" stroke="#ff5d72" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="m-ctrl">
+                  <span class="is-on" id="mono-lbl-color">彩色</span>
+                  <button type="button" class="switch" id="mono-toggle" role="switch" aria-checked="false" aria-label="切换黑白模式"><span></span></button>
+                  <span id="mono-lbl-mono">黑白</span>
+                </div>
               </div>
-              <div class="glist" data-group="b">
-                <div class="grow"><span>上证指数</span><b>3888.37</b><em class="down">−1.22%</em></div>
-                <div class="grow"><span>沪深300</span><b>4488.12</b><em class="down">−0.74%</em></div>
-                <div class="grow"><span>创业板指</span><b>3288.95</b><em class="down">−2.68%</em></div>
-              </div>
-              <div class="glist" data-group="c">
-                <div class="grow"><span>苹果</span><b>248.50</b><em class="up">+1.32%</em></div>
-                <div class="grow"><span>英伟达</span><b>178.20</b><em class="up">+2.85%</em></div>
-                <div class="grow"><span>微软</span><b>502.30</b><em class="up">+0.64%</em></div>
-              </div>
-            </div>
-          </article>
+            </article>
 
-          <!-- 05 桌面钉窗 -->
-          <article class="bcard span-4 glow reveal">
-            <div class="b-top">
-              <span class="b-tag">05 · PINNED HUD</span>
-              <h3>桌面钉窗</h3>
-              <p>置顶小胶囊，到价即提醒。</p>
-            </div>
-            <div class="hud-demo" aria-hidden="true">
-              <div class="hp hp-1"><span>茅台</span><b>1330.00</b><em class="up">+2.40%</em></div>
-              <div class="hp hp-2"><span>宁德</span><b>245.10</b><em class="down">−1.18%</em></div>
-              <div class="h-alert"><i></i><span>茅台已上穿 1300.00</span></div>
-            </div>
-          </article>
+            <article class="bcard span-4 glow anim" style="--d:4">
+              <div class="b-top">
+                <span class="b-tag">04 · WATCHLISTS</span>
+                <h3>分组自选</h3>
+                <p>多组独立，拖拽即整理。</p>
+              </div>
+              <div class="groups-demo" id="groups-demo">
+                <div class="gtabs">
+                  <button type="button" class="gtab is-active" data-group="a">默认</button>
+                  <button type="button" class="gtab" data-group="b">观察池</button>
+                  <button type="button" class="gtab" data-group="c">科技</button>
+                </div>
+                <div class="glist is-active" data-group="a">
+                  <div class="grow"><span>贵州茅台</span><b>1330.00</b><em class="up">+2.40%</em></div>
+                  <div class="grow"><span>宁德时代</span><b>245.10</b><em class="down">−1.18%</em></div>
+                  <div class="grow"><span>腾讯控股</span><b>398.40</b><em class="up">+0.86%</em></div>
+                </div>
+                <div class="glist" data-group="b">
+                  <div class="grow"><span>上证指数</span><b>3888.37</b><em class="down">−1.22%</em></div>
+                  <div class="grow"><span>沪深300</span><b>4488.12</b><em class="down">−0.74%</em></div>
+                  <div class="grow"><span>创业板指</span><b>3288.95</b><em class="down">−2.68%</em></div>
+                </div>
+                <div class="glist" data-group="c">
+                  <div class="grow"><span>苹果</span><b>248.50</b><em class="up">+1.32%</em></div>
+                  <div class="grow"><span>英伟达</span><b>178.20</b><em class="up">+2.85%</em></div>
+                  <div class="grow"><span>微软</span><b>502.30</b><em class="up">+0.64%</em></div>
+                </div>
+              </div>
+            </article>
 
-          <!-- 06 详情与 K 线 -->
-          <article class="bcard span-12 bcard-wide glow reveal">
-            <div class="wide-copy">
-              <span class="b-tag">06 · DETAIL WINDOW</span>
-              <h3>点开，就是<span class="grad-mix">完整行情</span></h3>
-              <p>分时、15/60 分、日周月 K 线、五档盘口与所属板块，全部留在应用内。</p>
-              <div class="w-chips">
-                <span>六档周期</span><span>五档盘口</span><span>所属板块</span><span>持仓盈亏</span><span>免打扰</span>
+            <article class="bcard span-4 glow anim" style="--d:5">
+              <div class="b-top">
+                <span class="b-tag">05 · PINNED HUD</span>
+                <h3>桌面钉窗</h3>
+                <p>置顶小胶囊，到价即提醒。</p>
               </div>
+              <div class="hud-demo" aria-hidden="true">
+                <div class="hp hp-1"><span>茅台</span><b>1330.00</b><em class="up">+2.40%</em></div>
+                <div class="hp hp-2"><span>宁德</span><b>245.10</b><em class="down">−1.18%</em></div>
+                <div class="h-alert"><i></i><span>茅台已上穿 1300.00</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 页：黑暗深色模式专题 -->
+    <section class="page" id="darkmode">
+      <div class="page-inner">
+        <div class="container dm-grid">
+          <div class="dm-copy">
+            <p class="eyebrow anim" style="--d:0">DARK &amp; MONOCHROME</p>
+            <h2 class="anim" style="--d:1">深夜盯盘，<br><span class="grad-mix">足够安静</span>。</h2>
+            <p class="dm-lead anim" style="--d:2">为深色环境专门校正 `#1C1C1F` 实底与玻璃层次，自动跟随 macOS 外观切换；一键开启黑白灰模式，剥离红绿干扰。</p>
+            <div class="mode-switch anim" style="--d:3" id="dark-page-switch" role="group" aria-label="深色模式预览切换">
+              <button type="button" class="mode-btn is-active" data-theme="dark">深色模式</button>
+              <button type="button" class="mode-btn" data-theme="light">浅色模式</button>
+              <button type="button" class="mode-btn" data-theme="mono">黑白灰</button>
             </div>
-            <div class="chart-demo">
-              <div class="cd-top">
-                <div><strong>贵州茅台</strong><span>sh600519</span></div>
-                <span class="cd-p">1330.00 <em class="up">+2.40%</em></span>
+            <div class="dm-points anim" style="--d:4">
+              <div class="dm-pt"><strong>实底校正</strong><span>100% 不透明度下无透底发灰</span></div>
+              <div class="dm-pt"><strong>自动跟随</strong><span>同步系统深浅色切换</span></div>
+              <div class="dm-pt"><strong>高对比排版</strong><span>等宽数字，深夜久看清晰</span></div>
+            </div>
+          </div>
+
+          <div class="dm-stage glow anim" style="--d:2" id="dm-stage">
+            <div class="dm-win">
+              <div class="dm-win-head">
+                <span class="dm-dots"><i></i><i></i><i></i></span>
+                <span class="dm-title" id="dm-mode-name">深色模式</span>
+                <span class="dm-live"><em></em>交易中</span>
               </div>
-              <div class="cd-tabs" id="period-tabs">
-                <button type="button" class="ptab is-active" data-p="min">分时</button>
-                <button type="button" class="ptab" data-p="m15">15分</button>
-                <button type="button" class="ptab" data-p="m60">60分</button>
-                <button type="button" class="ptab" data-p="day">日K</button>
-                <button type="button" class="ptab" data-p="week">周K</button>
-                <button type="button" class="ptab" data-p="month">月K</button>
+              <div class="dm-quote">
+                <div>
+                  <span class="dm-name">贵州茅台</span>
+                  <small class="dm-code">sh600519</small>
+                </div>
+                <div class="dm-price-box">
+                  <strong>1330.00</strong>
+                  <em class="up">+2.40%</em>
+                </div>
               </div>
-              <svg class="kline-svg" viewBox="0 0 560 166" role="img" aria-label="走势图">
+              <svg class="dm-chart" viewBox="0 0 360 110" role="img" aria-label="走势曲线">
                 <defs>
-                  <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5d72" stop-opacity=".25"/><stop offset="1" stop-color="#ff5d72" stop-opacity="0"/></linearGradient>
-                  <linearGradient id="ma" x1="0" x2="1"><stop offset="0" stop-color="#8ec8ff"/><stop offset="1" stop-color="#5cefd0"/></linearGradient>
+                  <linearGradient id="dm-area" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ff5d72" stop-opacity=".28"/>
+                    <stop offset="1" stop-color="#ff5d72" stop-opacity="0"/>
+                  </linearGradient>
                 </defs>
-                <g stroke="rgba(255,255,255,.06)" stroke-width="1"><path d="M0 32h560M0 72h560M0 112h560M0 148h560"/></g>
-                <path d="M0 134C42 126 62 108 98 114s42-26 82-22 44-36 82-26 40-14 78-24 44 6 78-16 32-18 68-18 32-4 74-6v154H0Z" fill="url(#ag)"/>
-                <g class="candles">
-                  <g class="c-up"><path d="M48 102V76"/><rect x="41" y="82" width="14" height="22" rx="2"/></g>
-                  <g class="c-up"><path d="M92 96V66"/><rect x="85" y="74" width="14" height="20" rx="2"/></g>
-                  <g class="c-down"><path d="M136 78V52"/><rect x="129" y="58" width="14" height="18" rx="2"/></g>
-                  <g class="c-up"><path d="M180 86V56"/><rect x="173" y="62" width="14" height="22" rx="2"/></g>
-                  <g class="c-up"><path d="M224 70V44"/><rect x="217" y="48" width="14" height="20" rx="2"/></g>
-                  <g class="c-down"><path d="M268 62V38"/><rect x="261" y="44" width="14" height="16" rx="2"/></g>
-                  <g class="c-up"><path d="M312 72V36"/><rect x="305" y="40" width="14" height="24" rx="2"/></g>
-                  <g class="c-up"><path d="M356 58V32"/><rect x="349" y="38" width="14" height="18" rx="2"/></g>
-                  <g class="c-up"><path d="M400 60V28"/><rect x="393" y="34" width="14" height="20" rx="2"/></g>
-                  <g class="c-down"><path d="M444 56V28"/><rect x="437" y="34" width="14" height="16" rx="2"/></g>
-                  <g class="c-up"><path d="M488 62V20"/><rect x="481" y="26" width="14" height="26" rx="2"/></g>
-                  <g class="c-up"><path d="M532 50V18"/><rect x="525" y="22" width="14" height="22" rx="2"/></g>
-                </g>
-                <path class="ma-line" d="M24 124C64 114 92 108 132 102s48-24 86-26 42-16 80-24 54-8 82-16 48-8 82-14 42-6 78-8" fill="none" stroke="url(#ma)" stroke-width="2" stroke-linecap="round"/>
-                <text x="556" y="16" text-anchor="end" fill="#8ec8ff" font-size="9.5" font-family="SF Mono, monospace">MA5 1332.48</text>
-                <text x="4" y="162" fill="rgba(255,255,255,.35)" font-size="9" font-family="SF Mono, monospace">09:30</text>
-                <text x="256" y="162" fill="rgba(255,255,255,.35)" font-size="9" font-family="SF Mono, monospace">11:30 / 13:00</text>
-                <text x="556" y="162" text-anchor="end" fill="rgba(255,255,255,.35)" font-size="9" font-family="SF Mono, monospace">15:00</text>
+                <g stroke="rgba(255,255,255,.07)" stroke-width="1"><path d="M0 28h360M0 58h360M0 88h360"/></g>
+                <path class="dm-area-path" d="M0 92C36 82 54 68 88 74s38-20 72-18 36-26 68-22 36-10 64-16 34-8 68-12v104H0Z" fill="url(#dm-area)"/>
+                <path class="dm-line-path" d="M0 92C36 82 54 68 88 74s38-20 72-18 36-26 68-22 36-10 64-16 34-8 68-12" fill="none" stroke="#ff5d72" stroke-width="2.4" stroke-linecap="round"/>
               </svg>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 视觉细节 -->
-    <section class="section" id="design">
-      <div class="container">
-        <div class="sec-head reveal">
-          <p class="eyebrow">VISUAL SYSTEM</p>
-          <h2>原生质感，统一克制。</h2>
-        </div>
-        <div class="visual-grid">
-          <div class="vcard reveal">
-            <div class="vcard-head">
-              <div>
-                <h3>应用图标</h3>
-                <p>曜石玻璃底座 · 10 档 Retina 尺寸</p>
-              </div>
-              <div class="seg-toggle" id="icon-theme-toggle" role="group" aria-label="图标背景切换">
-                <button type="button" class="is-active" data-theme="dark">深色</button>
-                <button type="button" data-theme="light">浅色</button>
-              </div>
-            </div>
-            <div class="icon-stage" id="icon-stage">
-              <div class="icon-showcase">
-                <div class="icon-hero-wrap">
-                  <img src="assets/icon-512.png" width="116" height="116" alt="余光 Glimpse 应用图标">
-                  <span>512px</span>
-                </div>
-                <div class="icon-sizes">
-                  <div class="icon-sz"><img src="assets/icon-512.png" width="64" height="64" alt=""><span>64</span></div>
-                  <div class="icon-sz"><img src="assets/icon-64.png" width="32" height="32" alt=""><span>32</span></div>
-                  <div class="icon-sz"><img src="assets/icon-32.png" width="16" height="16" alt=""><span>16</span></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="vcard reveal">
-            <div class="vcard-head">
-              <div>
-                <h3>菜单栏矢量图标</h3>
-                <p>纯 Alpha 镂空模板图 · 无 Emoji</p>
-              </div>
-              <div class="seg-toggle" id="bar-theme-toggle" role="group" aria-label="菜单栏背景切换">
-                <button type="button" class="is-active" data-theme="dark">深色</button>
-                <button type="button" data-theme="light">浅色</button>
-              </div>
-            </div>
-            <div class="bar-stage" id="bar-stage">
-              <div class="bar-grid">
-                <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-eye"/></svg></div><span>余光</span></div>
-                <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chart"/></svg></div><span>K 线</span></div>
-                <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-trend"/></svg></div><span>趋势</span></div>
-                <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-fish"/></svg></div><span>摸鱼</span></div>
-                <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-wave"/></svg></div><span>微澜</span></div>
-                <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-dot"/></svg></div><span>圆点</span></div>
+              <div class="dm-rows">
+                <div class="dm-r"><span>宁德时代</span><b>245.10</b><em class="down">−1.18%</em></div>
+                <div class="dm-r"><span>腾讯控股</span><b>398.40</b><em class="up">+0.86%</em></div>
+                <div class="dm-r"><span>沪深300</span><b>4488.12</b><em class="down">−0.74%</em></div>
               </div>
             </div>
           </div>
@@ -413,44 +383,105 @@
       </div>
     </section>
 
-    <!-- 下载 -->
-    <section class="section" id="download">
-      <div class="container">
-        <div class="dl-card glow reveal">
-          <div class="dl-orbit" aria-hidden="true"><i></i><i></i></div>
-          <img class="dl-icon" src="assets/icon-512.png" width="84" height="84" alt="余光 Glimpse">
-          <h2>把余光，放进菜单栏。</h2>
-          <p class="dl-sub">免费开源 · 下载即用 · macOS 26.0+ · Apple Silicon</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary btn-lg btn-shine" href="https://github.com/woshijxh/yuguang/releases/latest" target="_blank" rel="noopener noreferrer">
-              <svg width="16" height="16" aria-hidden="true"><use href="#i-dl"/></svg>
-              前往 Releases 下载
-            </a>
-            <a class="btn btn-ghost btn-lg" href="https://github.com/woshijxh/yuguang" target="_blank" rel="noopener noreferrer">
-              <svg width="16" height="16" aria-hidden="true"><use href="#i-github"/></svg>
-              打开开源仓库
-            </a>
+    <!-- 第 5 页：原生质感（保留改动） -->
+    <section class="page" id="design">
+      <div class="page-inner">
+        <div class="container">
+          <div class="sec-head anim" style="--d:0">
+            <p class="eyebrow">VISUAL SYSTEM</p>
+            <h2>原生质感，<span class="grad-mix">统一克制</span>。</h2>
           </div>
-          <p class="dl-note">v1.0.0 · 约 2.7 MB · 首次打开若拦截，右键 <code>gupiao.app</code> →「打开」</p>
+          <div class="visual-grid">
+            <div class="vcard glow anim" style="--d:1">
+              <div class="vcard-head">
+                <div>
+                  <h3>应用图标</h3>
+                  <p>曜石玻璃底座 · 10 档 Retina 尺寸</p>
+                </div>
+                <div class="seg-toggle" id="icon-theme-toggle" role="group" aria-label="图标背景切换">
+                  <button type="button" class="is-active" data-theme="dark">深色</button>
+                  <button type="button" data-theme="light">浅色</button>
+                </div>
+              </div>
+              <div class="icon-stage" id="icon-stage">
+                <div class="icon-showcase">
+                  <div class="icon-hero-wrap">
+                    <img src="assets/icon-512.png" width="116" height="116" alt="余光 Glimpse 应用图标">
+                    <span>512px</span>
+                  </div>
+                  <div class="icon-sizes">
+                    <div class="icon-sz"><img src="assets/icon-512.png" width="64" height="64" alt=""><span>64</span></div>
+                    <div class="icon-sz"><img src="assets/icon-64.png" width="32" height="32" alt=""><span>32</span></div>
+                    <div class="icon-sz"><img src="assets/icon-32.png" width="16" height="16" alt=""><span>16</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vcard glow anim" style="--d:2">
+              <div class="vcard-head">
+                <div>
+                  <h3>菜单栏矢量图标</h3>
+                  <p>纯 Alpha 镂空模板图 · 无 Emoji</p>
+                </div>
+                <div class="seg-toggle" id="bar-theme-toggle" role="group" aria-label="菜单栏背景切换">
+                  <button type="button" class="is-active" data-theme="dark">深色</button>
+                  <button type="button" data-theme="light">浅色</button>
+                </div>
+              </div>
+              <div class="bar-stage" id="bar-stage">
+                <div class="bar-grid">
+                  <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-eye"/></svg></div><span>余光</span></div>
+                  <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chart"/></svg></div><span>K 线</span></div>
+                  <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-trend"/></svg></div><span>趋势</span></div>
+                  <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-fish"/></svg></div><span>摸鱼</span></div>
+                  <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-wave"/></svg></div><span>微澜</span></div>
+                  <div class="bar-item"><div class="bar-glyph"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-dot"/></svg></div><span>圆点</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 6 页：下载 -->
+    <section class="page" id="download">
+      <div class="page-inner">
+        <div class="container">
+          <div class="dl-card glow anim" style="--d:1">
+            <div class="dl-orbit" aria-hidden="true"><i></i><i></i></div>
+            <img class="dl-icon" src="assets/icon-512.png" width="84" height="84" alt="余光 Glimpse">
+            <h2>把余光，放进菜单栏。</h2>
+            <p class="dl-sub">免费开源 · 下载即用 · macOS 26.0+ · Apple Silicon</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg btn-shine" href="https://github.com/woshijxh/yuguang/releases/latest" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" aria-hidden="true"><use href="#i-dl"/></svg>
+                前往 Releases 下载
+              </a>
+              <a class="btn btn-ghost btn-lg" href="https://github.com/woshijxh/yuguang" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" aria-hidden="true"><use href="#i-github"/></svg>
+                打开开源仓库
+              </a>
+            </div>
+            <p class="dl-note">v1.0.0 · 约 2.7 MB · 首次打开若拦截，右键 <code>gupiao.app</code> →「打开」</p>
+          </div>
+
+          <footer class="page-footer anim" style="--d:2">
+            <div class="footer-brand">
+              <img src="assets/icon-64.png" width="22" height="22" alt="">
+              <strong>余光 · Glimpse</strong>
+            </div>
+            <div class="footer-links">
+              <a href="https://github.com/woshijxh/yuguang" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href="https://github.com/woshijxh/yuguang/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+              <a href="https://github.com/woshijxh/yuguang/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+            </div>
+            <p class="footer-copy">© 2026 余光 · 行情仅供参考</p>
+          </footer>
         </div>
       </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-row">
-      <div class="footer-brand">
-        <img src="assets/icon-64.png" width="24" height="24" alt="">
-        <strong>余光 · Glimpse</strong>
-      </div>
-      <div class="footer-links">
-        <a href="https://github.com/woshijxh/yuguang" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/woshijxh/yuguang/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-        <a href="https://github.com/woshijxh/yuguang/issues" target="_blank" rel="noopener noreferrer">Issues</a>
-      </div>
-      <p class="footer-copy">© 2026 余光 · 行情仅供参考</p>
-    </div>
-  </footer>
 
   <script src="site.js"></script>
 </body>
