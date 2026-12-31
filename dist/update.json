@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "app": "gupiao",
+  "latest": {
+    "version": "1.0",
+    "build": 1,
+    "publishedAt": "2026-12-31T13:43:33+00:00",
+    "notes": "余光 Glimpse 1.0：支持直接下载 .dmg 镜像完成应用内更新。",
+    "url": "Glimpse-1.0.dmg",
+    "size": 2825728,
+    "sha256": "f473b4cea9aa78feafdc398815c464f87a5e7713e978f67191f362f36c54cc45"
+  },
+  "deltas": []
+}

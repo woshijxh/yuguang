@@ -20,7 +20,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           shopt -s nullglob
-          files=(dist/Glimpse-*.dmg dist/SHA256SUMS.txt)
+          files=(dist/Glimpse-*.dmg dist/update.json dist/SHA256SUMS.txt)
           if [ ${#files[@]} -eq 0 ]; then
             echo "no release assets found in dist/" >&2
             exit 1

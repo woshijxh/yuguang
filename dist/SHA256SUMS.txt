@@ -1,1 +1,2 @@
-3e5ff23b14e143c76af6dc2bc3fc4b763ebfccc160df00b338fa6facec8aaa1e  Glimpse-1.0.dmg
+f473b4cea9aa78feafdc398815c464f87a5e7713e978f67191f362f36c54cc45  Glimpse-1.0.dmg
+bd285a711c9a413a1c7ba6bb18e5e805142bbe23a3d1e0ce0e661a00da0f2540  update.json

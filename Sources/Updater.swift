@@ -330,6 +330,39 @@ final class UpdateManager: ObservableObject {
         // 清理之前下载但未使用的暂存目录（应用重新下载时旧的没有意义）
         if let old = stagedAppPath { try? fm.removeItem(at: URL(fileURLWithPath: old).deletingLastPathComponent()) }
 
+        let isDMG = delta == nil && (URL(string: release.url)?.pathExtension.lowercased() == "dmg" || release.url.lowercased().hasSuffix(".dmg"))
+        if isDMG {
+            let dmgURL = work.appendingPathComponent("artifact.dmg")
+            try data.write(to: dmgURL, options: .atomic)
+            let mountPoint = work.appendingPathComponent("mount", isDirectory: true)
+            try fm.createDirectory(at: mountPoint, withIntermediateDirectories: true)
+            try runProcess("/usr/bin/hdiutil", ["attach", "-nobrowse", "-readonly", "-mountpoint", mountPoint.path, dmgURL.path])
+            defer {
+                let detach = Process()
+                detach.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
+                detach.arguments = ["detach", mountPoint.path, "-quiet"]
+                try? detach.run()
+                detach.waitUntilExit()
+                if detach.terminationStatus != 0 {
+                    let forceDetach = Process()
+                    forceDetach.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
+                    forceDetach.arguments = ["detach", mountPoint.path, "-force", "-quiet"]
+                    try? forceDetach.run()
+                    forceDetach.waitUntilExit()
+                }
+                try? fm.removeItem(at: work)
+            }
+            guard let mountedApp = topLevelApp(in: mountPoint) ?? findAppBundle(in: mountPoint) else {
+                throw UpdateError.message("更新镜像（.dmg）里没有找到 .app 应用包")
+            }
+            let stagedRoot = root.appendingPathComponent("stage-\(token)", isDirectory: true)
+            try fm.createDirectory(at: stagedRoot, withIntermediateDirectories: true)
+            let target = stagedRoot.appendingPathComponent(mountedApp.lastPathComponent, isDirectory: true)
+            try runProcess("/usr/bin/ditto", [mountedApp.path, target.path])
+            try verifyStagedApp(target, release: release)
+            return target
+        }
+
         let zipURL = work.appendingPathComponent("artifact.zip")
         try data.write(to: zipURL, options: .atomic)
         let extract = work.appendingPathComponent("extract", isDirectory: true)
